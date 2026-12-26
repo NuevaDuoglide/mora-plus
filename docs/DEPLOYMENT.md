@@ -1,6 +1,6 @@
 # Stage 6 release verification
 
-The local production artifact is a static Vite build in `dist`. The hash router keeps deep links on the site root. The workspace has no approved Git remote, linked Vercel project, or verified production hostname. Hosted preview, production and QR checks are pending.
+The local production artifact is a static Vite build in `dist`. The hash router keeps deep links on the site root. Stage 6 verified the static build locally. Stage 7 records hosted verification for the production release.
 
 ## Run the local gate
 
@@ -28,7 +28,7 @@ The configured CSP allows local scripts and stylesheets and the dynamic chart st
 
 The approved public repository is [NuevaDuoglide/mora-plus](https://github.com/NuevaDuoglide/mora-plus). The public history starts from a verified source snapshot. The existing development history remains in the original workspace. The owner can invite teammates through the repository's collaborator settings once their GitHub handles are available.
 
-Record the successful Actions run, Vercel build, source commit, production deployment ID, and stable alias in the release draft. Run the production verification on a clean checkout of that commit with npm dependencies and Playwright Chromium installed.
+Record the successful Actions run, Vercel build, source commit, production deployment ID, and stable alias in the release draft. The checked-in CORS header limits cross-origin reads to the assigned production origin. Update it if the stable production domain changes. Run the production verification on a clean checkout of that commit with npm dependencies and Playwright Chromium installed.
 
 ```bash
 npm run generate:qr -- --url "${MORA_PRODUCTION_ORIGIN}/#/demo" --commit "$MORA_PRODUCTION_SHA"
