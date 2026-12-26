@@ -1,0 +1,6 @@
+AGENTS.md
+docs/Mora_Plus_Codex_Master_Build_Prompt_V2.md
+package-lock.json
+src/data/public/*.json
+src/data/fixture.v1.json
+reports/*.json

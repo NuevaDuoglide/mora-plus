@@ -1,0 +1,84 @@
+{
+  "S1": {
+    "initial": {
+      "active": 100,
+      "affected": 0,
+      "confirmed": 0,
+      "vrc": null
+    },
+    "notified": {
+      "confirmed": 1,
+      "affected": 30,
+      "eligible": 26,
+      "delivered": 26,
+      "suppressed": 4,
+      "wrongAccount": 0,
+      "duplicates": 0
+    },
+    "replayed": {
+      "affected": 30,
+      "delivered": 26,
+      "wrongAccount": 0,
+      "duplicates": 0
+    },
+    "timed-notified": {
+      "affected": 30,
+      "eligible": 26,
+      "delivered": 26,
+      "suppressed": 4,
+      "firstUpdateMedian": 2,
+      "firstUpdateP90": 4,
+      "firstUpdateSamples": 26,
+      "firstUpdateWithout": 4
+    }
+  },
+  "S2": {
+    "two-distinct": {
+      "uniqueReports": 2,
+      "candidates": 0
+    },
+    "before-review": {
+      "uniqueReports": 3,
+      "candidates": 1,
+      "confirmed": 0
+    },
+    "after-review": {
+      "confirmed": 1,
+      "reportLinked": 3,
+      "affected": 30
+    }
+  },
+  "S3": {
+    "area-restored": {
+      "affected": 30,
+      "verified": 0,
+      "closed": 0,
+      "vrc": null
+    },
+    "checked": {
+      "verified": 25,
+      "residual": 3,
+      "unknown": 2,
+      "customerConfirmed": 0,
+      "vrc": null
+    },
+    "customer-confirmed": {
+      "verified": 25,
+      "customerConfirmed": 1,
+      "workOrders": 1,
+      "closed": 1
+    },
+    "mature": {
+      "affected": 30,
+      "verified": 25,
+      "residual": 3,
+      "unknown": 2,
+      "customerConfirmed": 1,
+      "workOrders": 1,
+      "vrc": 0.8333333333333334,
+      "wrongAccount": 0,
+      "duplicates": 0,
+      "falseClosures": 0
+    }
+  }
+}

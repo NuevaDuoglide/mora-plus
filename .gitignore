@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+.agents/skills/
+.data-cache/
+data/raw/
+data/private/
+playwright-report/
+test-results/
+*.log

@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": "mora-plus-fixture-v1",
+  "sourceKind": "SYNTHETIC_SIMULATION",
+  "entries": [
+    {
+      "id": "demo-area-link-v1",
+      "causeCode": "AREA_LINK",
+      "version": 1,
+      "approvedAt": "2026-12-24T02:00:00.000Z",
+      "approvalScope": "scenario-only",
+      "explanation": "Gangguan jaringan telah terkonfirmasi di area layanan Anda.",
+      "allowedActions": ["CHECK_STATUS", "REQUEST_HANDOFF"],
+      "escalationRule": "Buka pemeriksaan individual saat pelanggan melaporkan kendala setelah pemulihan area."
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "sourceId": "myrepublic-package",
+      "publisher": "MyRepublic Indonesia",
+      "datasetName": "MyRepublic Indonesia package catalog",
+      "sourceUrl": "https://www.myrepublic.co.id/package",
+      "retrievedAt": "2026-12-24T12:13:21.905Z",
+      "inputSha256": "a9c351f16cebfc717dcc95ef56509f176a7241f629147ec0ac0b0e2996751f11",
+      "scope": {
+        "geography": "Indonesia",
+        "verifiedAttribution": false,
+        "grain": "one official published factual reference"
+      },
+      "units": {
+        "advertised_speed": "Mbps"
+      },
+      "transformations": [
+        "Verified visible page text and retained only a cited factual reference."
+      ],
+      "sourceKind": "PUBLIC_REFERENCE",
+      "method": "manual_reference",
+      "licenseOrTermsUrl": "https://www.myrepublic.co.id/package",
+      "sourceEvidenceIds": [
+        "myrepublic-package"
+      ],
+      "redistributionDecision": "approved",
+      "status": "accepted",
+      "file": "product-catalog.json",
+      "recordCount": 1,
+      "validCount": 1,
+      "missingCount": 0,
+      "limitations": [
+        "As published at retrieval. No customer association, measured service, SLA or operator integration claim."
+      ],
+      "outputSha256": "b0c5bbf5c8738bb410e0deee6fc481fec53d139bedf11a4a00f93ad6f26d5718"
+    },
+    {
+      "sourceId": "myrepublic-help",
+      "publisher": "MyRepublic Indonesia",
+      "datasetName": "MyRepublic Indonesia help",
+      "sourceUrl": "https://www.myrepublic.co.id/help",
+      "retrievedAt": "2026-12-24T12:13:22.960Z",
+      "inputSha256": "150c5206a95317b49d44e8df8b7e77a0111d9621b5dfcba347577d19e4bee1f7",
+      "scope": {
+        "geography": "Indonesia",
+        "verifiedAttribution": false,
+        "grain": "one official published factual reference"
+      },
+      "units": {},
+      "transformations": [
+        "Verified visible page text and retained only a cited factual reference."
+      ],
+      "sourceKind": "PUBLIC_REFERENCE",
+      "method": "manual_reference",
+      "licenseOrTermsUrl": "https://www.myrepublic.co.id/help",
+      "sourceEvidenceIds": [
+        "myrepublic-help"
+      ],
+      "redistributionDecision": "approved",
+      "status": "accepted",
+      "file": "knowledge-references.json",
+      "recordCount": 1,
+      "validCount": 1,
+      "missingCount": 0,
+      "limitations": [
+        "As published at retrieval. No customer association, measured service, SLA or operator integration claim."
+      ],
+      "outputSha256": "64dd1af3eaef9001c3eecff5ea668114e73736f1e4fc2023cb0468c22bb54ffd"
+    },
+    {
+      "sourceId": "ioda-id-bgp",
+      "publisher": "Georgia Tech Internet Intelligence Lab",
+      "datasetName": "IODA BGP visibility",
+      "sourceUrl": "https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/country/ID?from=1797984000&until=1798070400&datasource=bgp&maxPoints=300",
+      "retrievedAt": "2026-12-24T12:13:24.468Z",
+      "inputSha256": "827987a3bab52a6abf865e07e6e7aae9366993565f9e4eae90880e9b5bdd93a3",
+      "scope": {
+        "geography": "Indonesia",
+        "verifiedAttribution": false,
+        "grain": "five-minute Indonesia BGP signal"
+      },
+      "units": {
+        "bgp": "Visible /24s"
+      },
+      "transformations": [],
+      "observationStart": "2026-12-23T00:00:00.000Z",
+      "observationEnd": "2026-12-24T00:00:00.000Z",
+      "sourceKind": "PUBLIC_OBSERVED",
+      "method": "official_api",
+      "sourceEvidenceIds": [
+        "ioda-entity",
+        "ioda-datasources",
+        "ioda-bgp",
+        "ioda-events"
+      ],
+      "licenseOrTermsUrl": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+      "redistributionDecision": "link_only",
+      "status": "partial",
+      "recordCount": 288,
+      "validCount": 288,
+      "missingCount": 0,
+      "limitations": [
+        "Country-level route visibility. No operator attribution or last-mile evidence."
+      ],
+      "fallbackReason": "This data is Copyright (c) 2021-2026 Georgia Tech Research Corporation. All Rights Reserved. No reuse permission verified.",
+      "announcement": "No alert returned by this source in this window."
+    },
+    {
+      "sourceId": "atlas-id-1001",
+      "publisher": "RIPE NCC · RIPE Atlas",
+      "datasetName": "ICMPv4 to k.root-servers.net · measurement 1001",
+      "sourceUrl": "https://atlas.ripe.net/api/v2/measurements/1001/results/?start=1797984000&stop=1797991200&public_only=true",
+      "retrievedAt": "2026-12-24T12:13:29.308Z",
+      "inputSha256": "9c341a53f28b3a335104e3a5bcd161ebcaa39a495c81fe6f5df84696b0c09a59",
+      "scope": {
+        "geography": "Indonesia",
+        "verifiedAttribution": false,
+        "grain": "15-minute buckets for a selected sample of public Indonesian probes"
+      },
+      "units": {
+        "median_rtt": "ms",
+        "packet_loss": "%"
+      },
+      "transformations": [
+        "Median of individual reply RTTs.",
+        "Packet-weighted loss percentage.",
+        "Minimum three distinct probes per bucket and metric.",
+        "Retain aggregate rows only."
+      ],
+      "observationStart": "2026-12-23T00:00:00.000Z",
+      "observationEnd": "2026-12-23T02:00:00.000Z",
+      "sourceKind": "DERIVED_PUBLIC_OBSERVED",
+      "method": "derived",
+      "licenseOrTermsUrl": "https://www.ripe.net/about-us/legal/ripe-atlas-service-terms-and-conditions/",
+      "sourceEvidenceIds": [
+        "atlas-measurement",
+        "atlas-probes",
+        "atlas-results"
+      ],
+      "redistributionDecision": "approved",
+      "status": "accepted",
+      "recordCount": 16,
+      "validCount": 16,
+      "missingCount": 0,
+      "limitations": [
+        "Historical sample of currently listed and connected probes, not representative of Indonesia as a whole.",
+        "Single target path, no MyRepublic attribution.",
+        "Non-commercial hackathon research under RIPE Atlas terms Article 4.5."
+      ],
+      "file": "network-observations.json",
+      "outputSha256": "20c64d7f8cb3137da14727a164658b8831fb4544b5df494975c4d453064427ce"
+    }
+  ]
+}

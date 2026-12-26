@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "method": "Independent Python calculation from a second bounded HTTP request, with no raw data retained",
+  "measurementId": 1001,
+  "retrievedAt": "2026-12-24T12:15:49.568038+00:00",
+  "inputRows": 690,
+  "validAggregateRows": 16,
+  "inputSha256": "9c341a53f28b3a335104e3a5bcd161ebcaa39a495c81fe6f5df84696b0c09a59"
+}

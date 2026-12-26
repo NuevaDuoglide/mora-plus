@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "evaluatedAt": "2026-12-26T04:08:29.125Z",
+  "gate": "STAGE_7_RELEASE_HANDOFF",
+  "review": "AWAITING_TEAM_REVIEW",
+  "branch": "chore/stage7-release",
+  "verificationBasis": "Clean install, local production preview, offline provenance and Chromium/Firefox/WebKit audits",
+  "stages": {
+    "0": "PASS",
+    "1": "PASS_LOCAL",
+    "2": "PASS_LOCAL",
+    "3": "PASS_LOCAL",
+    "4": "PASS_LOCAL",
+    "5": "PASS_LOCAL",
+    "6": "LOCAL_AUDIT_PASS_HOSTED_PENDING",
+    "7": "LOCAL_CANDIDATE_PASS"
+  },
+  "dataGates": {
+    "D0": {
+      "status": "PASS_WITH_GAP",
+      "detail": "Source inventory and minimal mentor request documented. Operational export or sandbox unavailable."
+    },
+    "D1": {
+      "status": "PASS",
+      "acceptedReferences": 2
+    },
+    "D2": {
+      "status": "PASS",
+      "atlasInputRows": 690,
+      "atlasContributingProbes": 23,
+      "atlasAggregateRows": 16,
+      "atlasMissingRows": 0,
+      "iodaValidatedPoints": 288,
+      "iodaDistribution": "link_only"
+    },
+    "D3": {
+      "status": "PASS",
+      "detail": "Pinned offline verification, input/output hashes, units and privacy scan passed."
+    }
+  },
+  "software": {
+    "install": "PASS",
+    "lint": "PASS",
+    "types": "PASS",
+    "build": "PASS",
+    "artifactScan": "PASS",
+    "vulnerabilitiesReported": 0,
+    "vitestPassed": 33,
+    "playwrightPassed": 51,
+    "reconciledCheckpoints": 11
+  },
+  "unSlop": {
+    "status": "PASS_STAGE_6_LOCAL_REVIEW",
+    "revision": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
+    "fullWorkflowReview": "PASS_LOCAL_PENDING_REVIEWER_E"
+  },
+  "hostedGithub": "PUBLIC_REPOSITORY_CREATED",
+  "deployment": "PROJECT_CREATED_HOSTED_VERIFICATION_PENDING",
+  "ownerReview": {
+    "A": "Scope and approved repository",
+    "B": "Source interpretation and KPI review",
+    "C": "Acquisition and domain evidence",
+    "D": "Shell and build verification",
+    "E": "Test evidence and pilot workflow coverage"
+  },
+  "agent": {
+    "mode": "DETERMINISTIC_SIMULATION",
+    "providerIntegration": "PENDING_AUTHORIZED_CONTRACT",
+    "rawInputPersisted": false
+  },
+  "dashboardReview": {
+    "automatedKpiCrosscheck": "PASS",
+    "humanCrosscheck": "PENDING_TEAM_B",
+    "economicsPresetsVerified": 5
+  },
+  "deviceAndQrReview": "PENDING_HOSTED_RELEASE_AND_REVIEWER_E",
+  "securityAudit": {
+    "credentials": "PASS_PATTERN_SCAN",
+    "buildPrivacy": "PASS",
+    "responseHeaders": "PASS_LOCAL_HTTP",
+    "dependencyAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "vercelConfiguration": "PASS_INSTANCE_VALIDATION",
+    "hostedHttps": "PENDING"
+  },
+  "release": {
+    "repository": "NuevaDuoglide/mora-plus",
+    "vercelProject": "wisnu-duoglides-projects/mora-plus",
+    "githubRelease": "PENDING_HOSTED_CI",
+    "publicHistory": "FRESH_SNAPSHOT",
+    "qr": "PENDING_STABLE_ALIAS_VERIFICATION"
+  }
+}

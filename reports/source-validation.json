@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "mode": "offline",
+  "results": [
+    {
+      "source": "myrepublic-package",
+      "status": "accepted",
+      "artifact": "product-catalog.json",
+      "records": 1,
+      "missing": 0,
+      "sha256": "b0c5bbf5c8738bb410e0deee6fc481fec53d139bedf11a4a00f93ad6f26d5718"
+    },
+    {
+      "source": "myrepublic-help",
+      "status": "accepted",
+      "artifact": "knowledge-references.json",
+      "records": 1,
+      "missing": 0,
+      "sha256": "64dd1af3eaef9001c3eecff5ea668114e73736f1e4fc2023cb0468c22bb54ffd"
+    },
+    {
+      "source": "ioda-id-bgp",
+      "status": "partial",
+      "records": 288,
+      "missing": 0
+    },
+    {
+      "source": "atlas-id-1001",
+      "status": "accepted",
+      "artifact": "network-observations.json",
+      "records": 16,
+      "missing": 0,
+      "sha256": "20c64d7f8cb3137da14727a164658b8831fb4544b5df494975c4d453064427ce"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source": "references",
+      "command": "npm run data:fetch -- --source references",
+      "attempts": [
+        {
+          "id": "myrepublic-package",
+          "url": "https://www.myrepublic.co.id/package",
+          "attemptedAt": "2026-12-24T12:13:20.332Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "bytes": 68789,
+          "sha256": "a9c351f16cebfc717dcc95ef56509f176a7241f629147ec0ac0b0e2996751f11",
+          "renderedEvidenceSha256": "11797a0311a05bad737792c5dcd2bd9158a9b8dbb448bd794b303e262730c8b1",
+          "receivedAt": "2026-12-24T12:13:21.905Z"
+        },
+        {
+          "id": "myrepublic-help",
+          "url": "https://www.myrepublic.co.id/help",
+          "attemptedAt": "2026-12-24T12:13:21.912Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "bytes": 77519,
+          "sha256": "150c5206a95317b49d44e8df8b7e77a0111d9621b5dfcba347577d19e4bee1f7",
+          "renderedEvidenceSha256": "115574885f5c76aeabf58c0061799643a5f9ad041beb31c8fbb1638df47ba494",
+          "receivedAt": "2026-12-24T12:13:22.960Z"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "source": "ioda",
+      "command": "npm run data:fetch -- --source ioda --from 2026-12-23T00:00:00Z --to 2026-12-24T00:00:00Z --scope ID",
+      "attempts": [
+        {
+          "id": "ioda-entity",
+          "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/entities/query?entityType=country&entityCode=ID&limit=1",
+          "attemptedAt": "2026-12-24T12:13:23.006Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 484,
+          "sha256": "a9dc005afbc57c5605a04602bb5afe1052e0911295ae893d8fe2657ebec230d4",
+          "receivedAt": "2026-12-24T12:13:24.018Z"
+        },
+        {
+          "id": "ioda-datasources",
+          "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/datasources/",
+          "attemptedAt": "2026-12-24T12:13:23.020Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 1280,
+          "sha256": "94dd79f546824592bbc65b455d0d7454a44d29fc040c4748b07a732a80af6042",
+          "receivedAt": "2026-12-24T12:13:24.017Z"
+        },
+        {
+          "id": "ioda-bgp",
+          "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/country/ID?from=1797984000&until=1798070400&datasource=bgp&maxPoints=300",
+          "attemptedAt": "2026-12-24T12:13:24.019Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 2381,
+          "sha256": "827987a3bab52a6abf865e07e6e7aae9366993565f9e4eae90880e9b5bdd93a3",
+          "receivedAt": "2026-12-24T12:13:24.468Z"
+        },
+        {
+          "id": "ioda-events",
+          "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events?entityType=country&entityCode=ID&from=1797984000&until=1798070400&limit=20&includeAlerts=false",
+          "attemptedAt": "2026-12-24T12:13:24.475Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 540,
+          "sha256": "0793fc00c49f0d9f5fd1ba4e3111989d6dcde0ca73208fb6b9bb4363533d8670",
+          "receivedAt": "2026-12-24T12:13:24.839Z"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "source": "atlas",
+      "command": "npm run data:fetch -- --source atlas --from 2026-12-23T00:00:00Z --to 2026-12-23T02:00:00Z --scope ID",
+      "attempts": [
+        {
+          "id": "atlas-measurement",
+          "url": "https://atlas.ripe.net/api/v2/measurements/1001/",
+          "attemptedAt": "2026-12-24T12:13:24.844Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 885,
+          "sha256": "b759a90b5b8571c07264f231882daa4d91dba81392e4f41549cfc038dac86a66",
+          "receivedAt": "2026-12-24T12:13:25.951Z"
+        },
+        {
+          "id": "atlas-probes",
+          "url": "https://atlas.ripe.net/api/v2/probes/?country_code=ID&is_public=true&status=1&page_size=24&fields=id%2Cis_public%2Ccountry_code",
+          "attemptedAt": "2026-12-24T12:13:24.846Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 1732,
+          "sha256": "4fc86bad1ca0999e1a759ea6cd16c91bdce81df11ee7705c53cf1055cd37def9",
+          "receivedAt": "2026-12-24T12:13:25.950Z"
+        },
+        {
+          "id": "atlas-results",
+          "url": "https://atlas.ripe.net/api/v2/measurements/1001/results/?start=1797984000&stop=1797991200&public_only=true",
+          "attemptedAt": "2026-12-24T12:13:25.956Z",
+          "attempt": 1,
+          "httpStatus": 200,
+          "contentType": "application/json",
+          "bytes": 309125,
+          "sha256": "9c341a53f28b3a335104e3a5bcd161ebcaa39a495c81fe6f5df84696b0c09a59",
+          "receivedAt": "2026-12-24T12:13:29.308Z"
+        }
+      ],
+      "counts": {
+        "input": 690,
+        "valid": 690,
+        "missing": 0,
+        "identicalKeys": 0,
+        "endBoundary": 0,
+        "contributingProbes": 23,
+        "selectedProbes": 24
+      },
+      "failures": []
+    }
+  ]
+}

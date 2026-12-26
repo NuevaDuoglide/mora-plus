@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "reference_id": "myrepublic-package",
+      "source_id": "myrepublic-package",
+      "provenance_id": "myrepublic-package",
+      "source_kind": "PUBLIC_REFERENCE",
+      "scope": "Indonesia",
+      "url": "https://www.myrepublic.co.id/package",
+      "name": "Ultra",
+      "advertised_speed_mbps": 1000
+    }
+  ]
+}

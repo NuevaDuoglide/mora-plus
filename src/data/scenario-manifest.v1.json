@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": "mora-plus-fixture-v1",
+  "sourceKind": "SYNTHETIC_SIMULATION",
+  "origin": "2026-12-24T02:00:00.000Z",
+  "scenarios": {
+    "S1": "Gangguan area terkonfirmasi",
+    "S2": "Korelasi laporan pelanggan",
+    "S3": "Verifikasi pemulihan layanan"
+  },
+  "policy": {
+    "correlationMinutes": 5,
+    "correlationServices": 3,
+    "freshnessMinutes": 15,
+    "maturityHours": 24
+  }
+}

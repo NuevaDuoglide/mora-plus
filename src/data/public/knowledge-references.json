@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "reference_id": "myrepublic-help",
+      "source_id": "myrepublic-help",
+      "provenance_id": "myrepublic-help",
+      "source_kind": "PUBLIC_REFERENCE",
+      "scope": "Indonesia",
+      "url": "https://www.myrepublic.co.id/help",
+      "topic": "Layanan mandiri",
+      "guidance": "MyRepublic menyediakan dasbor layanan mandiri. Buka Pusat Bantuan untuk mengaksesnya."
+    }
+  ]
+}

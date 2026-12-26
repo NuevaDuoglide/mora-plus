@@ -1,0 +1,23 @@
+:root {
+  --brand-deep: #290c49;
+  --brand-primary: #6324a4;
+  --brand-violet: #8c4fd5;
+  --brand-orchid: #c74a9b;
+  --brand-lavender: #e6d8f4;
+  --brand-subtle: #f4eef9;
+  --accent-blue: #1467c5;
+  --accent-teal: #087c80;
+  --warning: #9b5b17;
+  --warning-surface: #fff1e1;
+  --danger: #b4233a;
+  --danger-surface: #faecee;
+  --neutral-unknown: #64748b;
+  --ink: #261936;
+  --muted: #695b78;
+  --border: #d7c9e1;
+  --background: #f8f7fb;
+  --surface: #fff;
+  --control-radius: 8px;
+  --panel-radius: 12px;
+  --focus: #6324a4;
+}

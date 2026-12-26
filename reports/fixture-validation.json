@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "fixtureVersion": "mora-plus-fixture-v1",
+  "sourceKind": "SYNTHETIC_SIMULATION",
+  "services": 100,
+  "nodes": 3,
+  "kbEntries": 1,
+  "sha256": "82fc6541ed4728516a71258a77d9bdf9739fc513b32b1b5ebf20d13a07b0023d"
+}

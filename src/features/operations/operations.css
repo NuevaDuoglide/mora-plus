@@ -1,0 +1,79 @@
+.ops {
+  gap: 20px;
+}
+.ops-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.ops-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.ops-metrics dd {
+  font-size: 24px;
+  font-weight: 600;
+}
+.ops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ops label {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 320px);
+}
+.ops button,
+.ops input,
+.ops select {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.ops button {
+  cursor: pointer;
+}
+.ops button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ops button.action {
+  background: var(--brand-primary);
+  color: var(--surface);
+}
+.ops button[aria-pressed='true'] {
+  background: var(--brand-subtle);
+}
+.ops-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ops-list li {
+  display: grid;
+  gap: 4px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.ops meter {
+  width: 100%;
+  height: 16px;
+  accent-color: var(--brand-primary);
+}
+.ops-result:empty {
+  display: none;
+}
+@media (max-width: 740px) {
+  .ops-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
