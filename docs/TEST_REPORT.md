@@ -66,4 +66,24 @@ Firefox initially reported a dynamic-evaluation probe from Zod under the release
 
 A clean npm install and the full local release check passed with 33 unit and integration tests and 51 browser tests across Chromium, Firefox and WebKit. The pinned data, 11 synthetic checkpoint reconciliations and 11 production artifact scans passed. The dependency audit reported zero known vulnerabilities. The proposal flow was recaptured during the passing test run.
 
-Track hosted CI, actual Vercel evidence and judge QR results in the release handoff.
+On the deployed commit, GitHub Actions passed all 33 unit and integration tests and 51 browser tests. The anonymous production check matched all 11 build files and passed 42 hosted browser tests. The QR images decoded to the active production demo. The first deployment exposed Vercel’s default wildcard CORS response. The final deployment uses the configured production origin and passed the same hosted audit. The proposal PDF and physical-device scan review remain pending. [GitHub Actions](https://github.com/NuevaDuoglide/mora-plus/actions/runs/51895421457) · [Production verification](../demo-assets/evidence/production-verification.json)
+
+## Stage 8 release check
+
+The clean Stage 7 baseline passed `npm ci` and `npm run check` before any source changes. On 29 December 2026 the Stage 8 production bundle passed the full release check with Chromium, Firefox and WebKit enabled. All 67 browser runs passed, with zero failures, skips or retries. Vitest passed all 42 tests across seven files, and the npm audit reported zero vulnerabilities.
+
+| Verification                                              | Result                                                                                                                                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formatting, lint, strict types and repository safety scan | Passed through `npm run check`                                                                                                                                               |
+| Offline public sources and canonical fixture validation   | Passed. Existing pinned datasets and fixture retained their hashes.                                                                                                          |
+| Reconciliation                                            | Passed all 11 canonical checkpoints, five historical economics presets, the new technical and commercial trace, three proposal tiers and the Section 7.4 cash-flow schedule. |
+| Static build and artifact scan                            | Passed. The build produced 13 allowlisted artifacts.                                                                                                                         |
+| Chromium desktop, mobile and tablet                       | 25, 25 and 3 checks passed respectively                                                                                                                                      |
+| Firefox and WebKit                                        | Seven checks passed in each browser, including the Stage 8 customer lifecycle and keyboard checks                                                                            |
+| Accessibility and network isolation                       | Passed axe checks, 320px reflow, drawer focus, bounded composer viewport and no external requests during the tested simulator flows.                                         |
+| Rendered walkthrough                                      | Nine new captures from the Vite production preview and two baseline screenshots.                                                                                             |
+| Physical phone and production QR                          | Pending team approval and public production verification for Stage 8                                                                                                         |
+
+WebKit initially lacked Ubuntu runtime libraries. The final local run used an isolated Playwright cache with the missing distribution libraries. No runtime configuration or bundled asset was changed to supply those libraries. The cross-browser check also caught a viewport metadata argument unsupported by WebKit. The simulator uses the visual viewport API for keyboard-aware sizing.
+
+[Test status](../reports/readiness.json) · [Reconciliation](../reports/stage8-reconciliation.json) · [Screenshot walkthrough](STAGE8_JUDGE_WALKTHROUGH.md)

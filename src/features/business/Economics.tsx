@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   assumptionKeys,
   calculateEconomics,
   parameters,
   presets,
 } from '../../analytics/economics';
+import { ProposalEconomics } from './ProposalEconomics';
 import './dashboard.css';
 
 const money = new Intl.NumberFormat('id-ID', {
@@ -25,6 +26,15 @@ function fields(preset: (typeof presets)[number]): Input {
   ) as Input;
 }
 export function Economics() {
+  const [search] = useSearchParams();
+  return search.get('model') === 'v1' ? (
+    <HistoricalEconomics />
+  ) : (
+    <ProposalEconomics />
+  );
+}
+
+function HistoricalEconomics() {
   const [inputs, setInputs] = useState(fields(presets[0]));
   const [active, setActive] = useState<string | null>(presets[0].id);
   const result = calculateEconomics(
@@ -75,15 +85,16 @@ export function Economics() {
   const span = high - low || 1;
   return (
     <div className="dashboard stack">
-      <p className="disclosure">
-        Asumsi ilustratif · Biaya dan manfaat hipotesis
-      </p>
+      <p className="disclosure">Asumsi ilustratif · Model historis v1</p>
       <h1>Ekonomi pilot layanan</h1>
       <p>
         Perkiraan per bulan dari asumsi proposal. Dampak kas dan tarif
         MyRepublic belum diukur.
       </p>
-      <Link to="/business">Kembali ke dampak layanan</Link>
+      <nav aria-label="Model ekonomi">
+        <Link to="/business">Kembali ke dampak layanan</Link>
+        <Link to="/business/economics">Model proposal v2</Link>
+      </nav>
       <div className="dash-actions">
         {presets.map((preset) => (
           <button

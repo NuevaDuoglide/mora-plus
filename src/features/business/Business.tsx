@@ -1,3 +1,4 @@
+import { summarizeCommercial } from '../../domain/commercial';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { businessSnapshot } from '../../analytics/metrics';
@@ -37,8 +38,8 @@ function MetricDetails({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
         · {row.maturity}
       </p>
       <p>
-        {row.window} · {wib(snapshot.asOf)} · {snapshot.scenarioId} ·{' '}
-        {snapshot.fixtureVersion}
+        {row.window} · {wib(snapshot.asOf)} ·{' '}
+        {snapshot.variant ?? snapshot.scenarioId} · {snapshot.fixtureVersion}
       </p>
       {row.unavailable && <p>{row.unavailable}</p>}
       {row.evidence.length > 0 && (
@@ -66,6 +67,7 @@ function exportSnapshot(snapshot: Snapshot, format: 'csv' | 'json') {
     filter,
     runId,
     scenarioId,
+    variant,
     fixtureVersion,
     sourceKind,
     asOf,
@@ -76,6 +78,7 @@ function exportSnapshot(snapshot: Snapshot, format: 'csv' | 'json') {
     ...row,
     runId,
     scenarioId,
+    ...(variant ? { variant } : {}),
     fixtureVersion,
     sourceKind,
     asOf,
@@ -87,13 +90,13 @@ function exportSnapshot(snapshot: Snapshot, format: 'csv' | 'json') {
   }));
   if (format === 'csv')
     download(
-      `mora-plus-dampak-${scenarioId}.csv`,
+      `mora-plus-dampak-${variant ?? scenarioId}.csv`,
       formatCsv(rows),
       'text/csv;charset=utf-8',
     );
   else
     download(
-      `mora-plus-dampak-${scenarioId}.json`,
+      `mora-plus-dampak-${variant ?? scenarioId}.json`,
       JSON.stringify(
         { rows, windows: cutoffs, events: events.map(metricEventEvidence) },
         null,
@@ -137,12 +140,13 @@ export function Business() {
       count: (previous?.count ?? 0) + 1,
     });
   }
+  const commercial = run.variant ? summarizeCommercial(run) : null;
   const timeline = [...moments.values()].slice(-12);
   return (
     <div className="dashboard stack">
       <header className="stack">
         <p className="disclosure">
-          Simulasi alur layanan · {run.scenarioId} ·{' '}
+          Simulasi alur layanan · {run.variant ?? run.scenarioId} ·{' '}
           {run.fixture.fixtureVersion} · {wib(run.at)}
         </p>
         <h1>Dampak layanan</h1>
@@ -322,6 +326,37 @@ export function Business() {
           </p>
         </section>
       </div>
+      {commercial && (
+        <section className="panel stack" aria-labelledby="commercial-outcomes">
+          <h2 id="commercial-outcomes">Hasil komersial simulasi</h2>
+          <p className="disclosure">
+            Seluruh pelanggan di sesi aktif · Filter jaringan berlaku pada
+            bagian layanan
+          </p>
+          <dl className="dash-list">
+            <div>
+              <dt>Pengingat tagihan terkirim</dt>
+              <dd>{commercial.reminders}</dd>
+            </div>
+            <div>
+              <dt>Tagihan dibayar</dt>
+              <dd>{commercial.payments}</dd>
+            </div>
+            <div>
+              <dt>Upgrade diaktifkan</dt>
+              <dd>{commercial.upgrades}</dd>
+            </div>
+            <div>
+              <dt>Apresiasi diterima</dt>
+              <dd>{commercial.rewards}</dd>
+            </div>
+            <div>
+              <dt>Pengiriman ditahan</dt>
+              <dd>{commercial.suppressed}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       <section className="panel stack">
         <h2>Operasi dan kualitas data</h2>
         <dl className="dash-list">
@@ -340,12 +375,14 @@ export function Business() {
             </div>
           ))}
         </dl>
-        {snapshot.timing.samples === null && run.scenarioId === 'S1' && (
-          <p className="disclosure">
-            Waktu pembaruan tersedia pada{' '}
-            <Link to="/demo/s1">langkah S1 alternatif berwaktu</Link>.
-          </p>
-        )}
+        {snapshot.timing.samples === null &&
+          !run.variant &&
+          run.scenarioId === 'S1' && (
+            <p className="disclosure">
+              Waktu pembaruan tersedia pada{' '}
+              <Link to="/demo/s1">langkah S1 alternatif berwaktu</Link>.
+            </p>
+          )}
         {snapshot.arrivals.timed === 1 && (
           <p className="disclosure">Sampel kedatangan satu perintah kerja.</p>
         )}

@@ -26,6 +26,7 @@ Stage 1 is a team review gate. Stage 2 requires the user's direction to proceed.
 - [x] Stage 5 automated QA, KPI timing, economics and independent reconciliation verified in the local production preview.
 - [x] Stage 6 local release audit, cross-browser verification, responsive fixes and preview security checks completed.
 - [x] Stage 7 release notes, public GitHub repository, and production verification and QR tooling prepared.
-- [ ] Team review, hosted CI, Vercel HTTPS, and physical QR checks.
+- [x] GitHub CI, Vercel production HTTPS, and automated decoding of both QR files passed.
+- [ ] Release publication, reviewer sign-off, and proposal scans on physical devices.
 
 See [readiness evidence](../reports/readiness.json) and the [test report](TEST_REPORT.md).

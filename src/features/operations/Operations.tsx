@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router-dom';
 import { computeScenario } from '../../analytics/scenario';
+import { originLabels } from '../../domain/lifecycle-contract';
 import { notificationEligibility } from '../../domain/engine';
 import { project } from '../../domain/events';
 import type { Episode, Incident, Run } from '../../domain/events';
@@ -392,8 +393,12 @@ function IncidentDetail({
         <h2>{incidentLabels[incident.status]}</h2>
         {incident.confirmedAt && (
           <p>
-            Konfirmasi NOC · {wib(incident.confirmedAt)} · Kode penyebab
-            simulasi AREA_LINK
+            Konfirmasi NOC · {wib(incident.confirmedAt)} ·{' '}
+            {incident.origin
+              ? originLabels[incident.origin]
+              : run.variant
+                ? 'Penyebab sedang diperiksa'
+                : 'Kode penyebab simulasi AREA_LINK'}
           </p>
         )}
         {incident.restoredAt && (

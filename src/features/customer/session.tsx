@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { commandSchema } from '../../domain/commands';
 import type { Command } from '../../domain/commands';
-import { execute } from '../../domain/engine';
+import { execute, startRun } from '../../domain/engine';
 import { fixtureSchema, fixtureVersion, scenarios } from '../../domain/fixture';
 import type { ScenarioId } from '../../domain/fixture';
 import { runCanonical } from '../../domain/scenarios';
+import { lifecycleVersion } from '../../domain/lifecycle-contract';
 import fixtureInput from '../../data/fixture.v1.json';
 
 export const personas = {
@@ -24,14 +25,23 @@ export const personaSchema = z.enum(
   ],
 );
 export type Persona = z.infer<typeof personaSchema>;
-const customerCommand = commandSchema.refine((cmd) =>
-  [
-    'report',
-    'respond',
-    'customer-consent',
-    'customer-preferences',
-    'customer-handoff',
-  ].includes(cmd.type),
+const customerTypes = [
+  'report',
+  'respond',
+  'customer-consent',
+  'customer-preferences',
+  'customer-handoff',
+  'chat-intent',
+  'billing-action',
+  'present-offer',
+  'offer-action',
+  'marketing-opt-out',
+  'customer-close',
+] as const;
+const customerCommand = commandSchema.refine(
+  (cmd) =>
+    customerTypes.some((type) => type === cmd.type) &&
+    (cmd.type !== 'present-offer' || !cmd.proactive),
 );
 const operatorTypes = [
   'advance',
@@ -48,15 +58,26 @@ const operatorTypes = [
   'approve-window',
   'arrive',
   'inspect',
+  'report',
+  'diagnose-local',
+  'request-order',
+  'customer-handoff',
+  'billing-reminder',
+  'billing-action',
+  'present-offer',
 ] as const;
-const operatorSchema = commandSchema.refine((cmd) =>
-  operatorTypes.some((type) => type === cmd.type),
+const operatorSchema = commandSchema.refine(
+  (cmd) =>
+    operatorTypes.some((type) => type === cmd.type) &&
+    (cmd.type !== 'billing-action' || cmd.action === 'view') &&
+    (cmd.type !== 'present-offer' || cmd.proactive),
 );
 export type OperatorAction = WithoutMeta<
   Extract<Command, { type: (typeof operatorTypes)[number] }>
 >;
 const schema = z.strictObject({
   version: z.literal(fixtureVersion),
+  variant: z.literal(lifecycleVersion).optional(),
   id: z.uuid(),
   scenario: z.enum(scenarios),
   checkpoint: z.string().regex(/^[a-z-]+$/),
@@ -67,18 +88,9 @@ const schema = z.strictObject({
 type Session = z.infer<typeof schema>;
 type WithoutMeta<T> = T extends Command ? Omit<T, 'at' | 'key'> : never;
 export type CustomerAction = WithoutMeta<
-  Extract<
-    Command,
-    {
-      type:
-        | 'report'
-        | 'respond'
-        | 'customer-consent'
-        | 'customer-preferences'
-        | 'customer-handoff';
-    }
-  >
+  Extract<Command, { type: (typeof customerTypes)[number] }>
 >;
+export type TimedOperation = { action: OperatorAction; at: string };
 const fixture = fixtureSchema.parse(fixtureInput);
 const storageKey = 'mora-plus.customer.v1';
 // 600 validated commands fit well within this bound, including window revisions.
@@ -122,9 +134,10 @@ function useSessionState() {
   const [session, setSession] = useState(initial.session);
   const [storageBlocked, setStorageBlocked] = useState(false);
   const { persona, verified, id, scenario, checkpoint, commands } = session;
-  const steps = runCanonical(fixture, scenario, id);
+  const steps = session.variant ? [] : runCanonical(fixture, scenario, id);
   const base =
-    steps.find((step) => step.label === checkpoint)?.run ?? steps[0]!.run;
+    steps.find((step) => step.label === checkpoint)?.run ??
+    startRun(fixture, scenario, id, session.variant);
   const run = commands.reduce(execute, base);
   function update(next: Session, remove = false) {
     try {
@@ -135,40 +148,72 @@ function useSessionState() {
     }
     setSession(next);
   }
-  function dispatch(action: CustomerAction) {
-    if (!verified || action.serviceId !== persona || commands.length >= 600)
+  function append(additions: Command[]) {
+    if (!additions.length || commands.length + additions.length > 600)
       return null;
-    const cmd = customerCommand.parse({
-      ...action,
-      verified,
-      at: run.at,
-      key: `customer-${commands.length + 1}`,
-    });
-    const result = execute(run, cmd);
-    update({ ...session, commands: [...commands, cmd] });
-    return result;
-  }
-  function operateMany(actions: readonly OperatorAction[], at = run.at) {
-    if (!actions.length || commands.length + actions.length > 600) return null;
-    const additions = actions.map((action, index) =>
-      operatorSchema.parse({
-        ...action,
-        at,
-        key: `ops-${commands.length + index + 1}`,
-      }),
-    );
     const result = additions.reduce(execute, run);
     update({ ...session, commands: [...commands, ...additions] });
     return result;
   }
+  function dispatchMany(actions: readonly CustomerAction[]) {
+    if (!verified || actions.some((action) => action.serviceId !== persona))
+      return null;
+    return append(
+      actions.map((action, index) =>
+        customerCommand.parse({
+          ...action,
+          verified,
+          at: run.at,
+          key: `customer-${commands.length + index + 1}`,
+        }),
+      ),
+    );
+  }
+  function dispatch(action: CustomerAction) {
+    return dispatchMany([action]);
+  }
+  function operateTimeline(operations: readonly TimedOperation[]) {
+    if (
+      !run.variant &&
+      operations.some(({ action }) =>
+        [
+          'report',
+          'diagnose-local',
+          'request-order',
+          'billing-reminder',
+          'present-offer',
+        ].includes(action.type),
+      )
+    )
+      return null;
+    return append(
+      operations.map(({ action, at }, index) =>
+        operatorSchema.parse({
+          ...action,
+          at,
+          key: `ops-${commands.length + index + 1}`,
+        }),
+      ),
+    );
+  }
+  function operateMany(actions: readonly OperatorAction[], at = run.at) {
+    return operateTimeline(actions.map((action) => ({ action, at })));
+  }
   function operate(action: OperatorAction, at = run.at) {
     return operateMany([action], at);
+  }
+  function resetLifecycle() {
+    update({ ...fresh('S1', 'initial'), variant: lifecycleVersion });
   }
   function restart(next: ScenarioId, step: string) {
     update(fresh(next, step));
   }
   function load(next: ScenarioId, step = defaults[next]) {
-    if (session.scenario !== next || session.checkpoint !== step)
+    if (
+      session.variant ||
+      session.scenario !== next ||
+      session.checkpoint !== step
+    )
       update(fresh(next, step));
   }
   return {
@@ -179,7 +224,14 @@ function useSessionState() {
     checkpoint,
     run,
     dispatch,
+    dispatchMany,
     operate,
+    operateTimeline,
+    resetLifecycle,
+    replayLastOperation: () => {
+      const previous = commands.findLast((cmd) => cmd.key.startsWith('ops-'));
+      return previous ? append([{ ...previous, at: run.at }]) : null;
+    },
     operateMany,
     restart,
     load,
@@ -187,6 +239,9 @@ function useSessionState() {
     storageBlocked,
     choose: (selected: Persona) =>
       update({ ...session, persona: selected, verified: false }),
+    authenticate: (selected: Persona) =>
+      update({ ...session, persona: selected, verified: true }),
+    signOut: () => update({ ...session, verified: false }),
     verify: () => update({ ...session, verified: true }),
     clear: () => update(fresh(), true),
   };

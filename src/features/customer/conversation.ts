@@ -51,6 +51,12 @@ export function reply(intent: Intent, view: View, accepted: boolean) {
         language: 'id-ID',
         preference: view.preference?.presentation,
       }).text;
+    case 'restoration':
+      return 'Saat ini belum ada estimasi pemulihan yang terkonfirmasi.';
+    case 'billing':
+    case 'upgrade':
+    case 'loyalty':
+      return 'Buka simulator WhatsApp untuk mengakses tagihan dan penawaran demo.';
     case 'report':
       return accepted
         ? 'Laporan diterima. ' + view.status + '.'

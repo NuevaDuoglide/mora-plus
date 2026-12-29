@@ -1,0 +1,9 @@
+{
+  "commit": "85e862aa100f5f6502b36e6ea4738d24ea8f7a3a",
+  "url": "https://mora-plus-five.vercel.app/#/demo",
+  "verifiedAt": "2026-12-26T04:16:06.836Z",
+  "matchingStaticFiles": 11,
+  "hostedBrowserSuite": "PASS_CHROMIUM_DESKTOP_AND_MOBILE",
+  "imageDecoding": "PASS_PNG_AND_SVG",
+  "physicalDeviceAndProposalReview": "PENDING"
+}

@@ -1,99 +1,216 @@
 {
-  "schema_version": 1,
-  "evaluatedAt": "2026-12-26T04:08:29.125Z",
-  "gate": "STAGE_7_RELEASE_HANDOFF",
-  "review": "AWAITING_TEAM_REVIEW",
-  "branch": "chore/stage7-release",
-  "verificationBasis": "Clean install, local production preview, offline provenance and Chromium/Firefox/WebKit audits",
-  "stages": {
-    "0": "PASS",
-    "1": "PASS_LOCAL",
-    "2": "PASS_LOCAL",
-    "3": "PASS_LOCAL",
-    "4": "PASS_LOCAL",
-    "5": "PASS_LOCAL",
-    "6": "LOCAL_AUDIT_PASS_HOSTED_PENDING",
-    "7": "LOCAL_CANDIDATE_PASS"
-  },
-  "dataGates": {
-    "D0": {
-      "status": "PASS_WITH_GAP",
-      "detail": "Source inventory and minimal mentor request documented. Operational export or sandbox unavailable."
+  "schema_version": 2,
+  "stage": 8,
+  "evaluatedAt": "2026-12-29T12:27:42.901Z",
+  "gate": "STAGE_8_LOCAL_RELEASE_VERIFIED",
+  "branch": "feat/stage8-whatsapp-first",
+  "baselineCommit": "3234ed42209734817317142dee2431678f9ae954",
+  "pullRequestBase": "85e862aa100f5f6502b36e6ea4738d24ea8f7a3a",
+  "variant": "mora-plus-lifecycle-v1",
+  "checks": {
+    "cleanBaseline": "PASS_NPM_CI_AND_CHECK",
+    "format": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "securityScan": "PASS",
+    "vitest": {
+      "passed": 42,
+      "files": 7,
+      "failed": 0
     },
-    "D1": {
+    "publicDataOffline": "PASS_PINNED_SOURCES",
+    "fixture": "PASS_V1",
+    "reconcile": {
       "status": "PASS",
-      "acceptedReferences": 2
+      "canonicalCheckpoints": 11,
+      "historicalEconomicsPresets": 5,
+      "stage8Evidence": "reports/stage8-reconciliation.json"
     },
-    "D2": {
+    "build": "PASS_VITE_PRODUCTION",
+    "staticArtifactScan": {
       "status": "PASS",
-      "atlasInputRows": 690,
-      "atlasContributingProbes": 23,
-      "atlasAggregateRows": 16,
-      "atlasMissingRows": 0,
-      "iodaValidatedPoints": 288,
-      "iodaDistribution": "link_only"
+      "files": 13
     },
-    "D3": {
+    "e2e": {
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromiumDesktop": 25,
+        "chromiumMobile": 25,
+        "chromiumTablet": 3,
+        "firefox": 7,
+        "webkit": 7
+      }
+    },
+    "dependencyAudit": {
       "status": "PASS",
-      "detail": "Pinned offline verification, input/output hashes, units and privacy scan passed."
+      "total": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "fullReleaseCheck": "PASS",
+    "unSlop": {
+      "status": "PASS_LOCAL_RENDERED_REVIEW",
+      "screenshots": "reports/screenshots/stage8",
+      "walkthrough": "docs/STAGE8_JUDGE_WALKTHROUGH.md"
     }
   },
-  "software": {
-    "install": "PASS",
-    "lint": "PASS",
-    "types": "PASS",
-    "build": "PASS",
-    "artifactScan": "PASS",
-    "vulnerabilitiesReported": 0,
-    "vitestPassed": 33,
-    "playwrightPassed": 51,
-    "reconciledCheckpoints": 11
-  },
-  "unSlop": {
-    "status": "PASS_STAGE_6_LOCAL_REVIEW",
-    "revision": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
-    "fullWorkflowReview": "PASS_LOCAL_PENDING_REVIEWER_E"
-  },
-  "hostedGithub": "PUBLIC_REPOSITORY_CREATED",
-  "deployment": "PROJECT_CREATED_HOSTED_VERIFICATION_PENDING",
-  "ownerReview": {
-    "A": "Scope and approved repository",
-    "B": "Source interpretation and KPI review",
-    "C": "Acquisition and domain evidence",
-    "D": "Shell and build verification",
-    "E": "Test evidence and pilot workflow coverage"
-  },
-  "agent": {
-    "mode": "DETERMINISTIC_SIMULATION",
-    "providerIntegration": "PENDING_AUTHORIZED_CONTRACT",
-    "rawInputPersisted": false
-  },
-  "dashboardReview": {
-    "automatedKpiCrosscheck": "PASS",
-    "humanCrosscheck": "PENDING_TEAM_B",
-    "economicsPresetsVerified": 5
-  },
-  "deviceAndQrReview": "PENDING_HOSTED_RELEASE_AND_REVIEWER_E",
-  "securityAudit": {
-    "credentials": "PASS_PATTERN_SCAN",
-    "buildPrivacy": "PASS",
-    "responseHeaders": "PASS_LOCAL_HTTP",
-    "dependencyAudit": {
-      "info": 0,
-      "low": 0,
-      "moderate": 0,
-      "high": 0,
-      "critical": 0,
-      "total": 0
+  "canonical": {
+    "s1": {
+      "affected": 30,
+      "delivered": 26,
+      "suppressed": 4
     },
-    "vercelConfiguration": "PASS_INSTANCE_VALIDATION",
-    "hostedHttps": "PENDING"
+    "s2": {
+      "distinctReports": 3,
+      "candidates": 1,
+      "confirmedBeforeReview": 0
+    },
+    "s3": {
+      "verified": 25,
+      "residual": 3,
+      "unknown": 2,
+      "checkpointHours": 24
+    }
   },
-  "release": {
-    "repository": "NuevaDuoglide/mora-plus",
-    "vercelProject": "wisnu-duoglides-projects/mora-plus",
-    "githubRelease": "PENDING_HOSTED_CI",
-    "publicHistory": "FRESH_SNAPSHOT",
-    "qr": "PENDING_STABLE_ALIAS_VERIFICATION"
+  "financialPlanning": {
+    "source": "Proposal MartechHack 2026 - plAIground Crew, Bagian 7",
+    "sourceKind": "ASSUMPTION",
+    "monthly": [
+      {
+        "services": 10000,
+        "fixedMonthlyCostIdr": 1000000,
+        "netIdr": -677000
+      },
+      {
+        "services": 100000,
+        "fixedMonthlyCostIdr": 3000000,
+        "netIdr": 3120375
+      },
+      {
+        "services": 300000,
+        "fixedMonthlyCostIdr": 7000000,
+        "netIdr": 11361125
+      }
+    ],
+    "npvIdr": 99385052.05,
+    "npvStatus": "PASS_AT_PROPOSAL_PRECISION"
+  },
+  "pending": {
+    "teamApproval": "PENDING",
+    "productionDeployment": "PENDING_TEAM_APPROVAL",
+    "stableAliasVerification": "PENDING_STAGE_8_DEPLOYMENT",
+    "physicalDeviceReview": "PENDING",
+    "stage8Qr": "PENDING_VERIFIED_PRODUCTION_ALIAS",
+    "liveAgentIntegration": "PENDING_AUTHORIZED_OPERATOR_AND_META_CONTRACT"
+  },
+  "historicalStage7": {
+    "schema_version": 1,
+    "evaluatedAt": "2026-12-26T04:18:09.621Z",
+    "gate": "STAGE_7_VERIFIED_RELEASE_HANDOFF",
+    "review": "AWAITING_RELEASE_PUBLICATION_AND_PHYSICAL_DEVICE_REVIEW",
+    "branch": "chore/stage7-release",
+    "verificationBasis": "Clean install, local production preview, offline provenance and Chromium/Firefox/WebKit audits",
+    "stages": {
+      "0": "PASS",
+      "1": "PASS_LOCAL",
+      "2": "PASS_LOCAL",
+      "3": "PASS_LOCAL",
+      "4": "PASS_LOCAL",
+      "5": "PASS_LOCAL",
+      "6": "PASS_HOSTED_AUDIT",
+      "7": "PASS_RELEASE_DRAFT_READY"
+    },
+    "dataGates": {
+      "D0": {
+        "status": "PASS_WITH_GAP",
+        "detail": "Source inventory and minimal mentor request documented. Operational export or sandbox unavailable."
+      },
+      "D1": {
+        "status": "PASS",
+        "acceptedReferences": 2
+      },
+      "D2": {
+        "status": "PASS",
+        "atlasInputRows": 690,
+        "atlasContributingProbes": 23,
+        "atlasAggregateRows": 16,
+        "atlasMissingRows": 0,
+        "iodaValidatedPoints": 288,
+        "iodaDistribution": "link_only"
+      },
+      "D3": {
+        "status": "PASS",
+        "detail": "Pinned offline verification, input/output hashes, units and privacy scan passed."
+      }
+    },
+    "software": {
+      "install": "PASS",
+      "lint": "PASS",
+      "types": "PASS",
+      "build": "PASS",
+      "artifactScan": "PASS",
+      "vulnerabilitiesReported": 0,
+      "vitestPassed": 33,
+      "playwrightPassed": 51,
+      "reconciledCheckpoints": 11
+    },
+    "unSlop": {
+      "status": "PASS_STAGE_6_LOCAL_REVIEW",
+      "revision": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
+      "fullWorkflowReview": "PASS_LOCAL_PENDING_REVIEWER_E"
+    },
+    "hostedGithub": "PASS_PUBLIC_MAIN_CI",
+    "deployment": "PASS_PRODUCTION_READY_PROMOTED",
+    "ownerReview": {
+      "A": "Scope and approved repository",
+      "B": "Source interpretation and KPI review",
+      "C": "Acquisition and domain evidence",
+      "D": "Shell and build verification",
+      "E": "Test evidence and pilot workflow coverage"
+    },
+    "agent": {
+      "mode": "DETERMINISTIC_SIMULATION",
+      "providerIntegration": "PENDING_AUTHORIZED_CONTRACT",
+      "rawInputPersisted": false
+    },
+    "dashboardReview": {
+      "automatedKpiCrosscheck": "PASS",
+      "humanCrosscheck": "PENDING_TEAM_B",
+      "economicsPresetsVerified": 5
+    },
+    "deviceAndQrReview": "PASS_AUTOMATED_QR_DECODE_PHYSICAL_AND_PROPOSAL_PENDING",
+    "securityAudit": {
+      "credentials": "PASS_PATTERN_SCAN",
+      "buildPrivacy": "PASS",
+      "responseHeaders": "PASS_LOCAL_HTTP",
+      "dependencyAudit": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "vercelConfiguration": "PASS_INSTANCE_VALIDATION",
+      "hostedHttps": "PASS_PRODUCTION_HEADERS_AND_RELEASE_TESTS"
+    },
+    "release": {
+      "repository": "NuevaDuoglide/mora-plus",
+      "vercelProject": "wisnu-duoglides-projects/mora-plus",
+      "githubRelease": "DRAFT",
+      "publicHistory": "FRESH_SNAPSHOT",
+      "qr": "PASS_PNG_AND_SVG",
+      "draftUrl": "https://github.com/NuevaDuoglide/mora-plus/releases/tag/untagged-bdf413d7c1281079add7",
+      "proposedTag": "v0.1.0-hackathon",
+      "commit": "85e862aa100f5f6502b36e6ea4738d24ea8f7a3a",
+      "ciUrl": "https://github.com/NuevaDuoglide/mora-plus/actions/runs/51895421457",
+      "productionUrl": "https://mora-plus-five.vercel.app/#/demo",
+      "deploymentId": "dpl_Gehw8eY4KHUGf9tWjRL4HdWFttxC",
+      "matchedStaticArtifacts": 11,
+      "hostedBrowserTestsPassed": 42
+    }
   }
 }

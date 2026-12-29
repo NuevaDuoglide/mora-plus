@@ -44,7 +44,7 @@ export function Technician() {
     <div className="ops stack">
       <p className="disclosure">
         <Link to="/ops">Operasi</Link> / Teknisi · Simulasi alur layanan ·{' '}
-        {run.scenarioId} · {wib(run.at)}
+        {run.variant ?? run.scenarioId} · {wib(run.at)}
       </p>
       <h1>{orderId ? 'Detail pemeriksaan teknisi' : 'Pemeriksaan teknisi'}</h1>
       <p className="ops-result" role="status">

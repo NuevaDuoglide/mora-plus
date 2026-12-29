@@ -26,3 +26,11 @@ The customer agent resolves supported Indonesian phrases and constrained variant
 `selectScenario` builds a cohort from a single run and selected filters. `summarizeScenario` and the business view derive their counts and rates from that selection. Separate maturity cutoffs are reconstructed from the event sequence. The technician dashboard uses the same first-window arrival comparison as the business view. Audit projects safe typed event details and caps its table page size. CSV protects string cells that resemble spreadsheet formulas. Exports are generated locally.
 
 The observed dashboard reads only validated pinned snapshots. Source choice and historical window are URL filters over those artifacts. The chart preserves the actual time spacing and avoids drawing across missing buckets. Link-only sources expose recorded verification and terms without bundling the restricted series.
+
+## Stage 8 customer simulator
+
+`/#/demo` opens the original Mora+ WhatsApp-channel simulation directly. Desktop uses a judge controller, conversation and evidence rail. Compact widths use native modal drawers for the controller and evidence, with a scrollable transcript and a composer sized to the visible viewport. The existing customer, canonical checkpoint and operating routes still use the same session provider.
+
+The Stage 8 variant extends the canonical fixture with version `mora-plus-lifecycle-v1`. The judge catalog builds typed command sequences. The command engine validates each step, projects it into the append-only event log and evaluates service and marketing policies. The lifecycle transcript reads delivered notices, safe intent markers and commercial events for the verified fictional line. Reactive text uses the service-scoped mock adapter facts as of the event sequence. Confirmed network scope and outreach use the same records read by operations, business and audit. Projections reject events from a different run, fixture or variant.
+
+The existing adapter can be replaced by an authorized Meta Business Agent integration. The prototype uses the deterministic adapter and offline simulation records.

@@ -44,7 +44,7 @@ export default defineConfig({
       ? [
           {
             name: 'firefox-release',
-            testMatch: '**/release-audit.spec.ts',
+            testMatch: '**/{release-audit,stage8}.spec.ts',
             use: {
               browserName: 'firefox' as const,
               viewport: { width: 1280, height: 900 },
@@ -52,7 +52,7 @@ export default defineConfig({
           },
           {
             name: 'webkit-release',
-            testMatch: '**/release-audit.spec.ts',
+            testMatch: '**/{release-audit,stage8}.spec.ts',
             use: {
               browserName: 'webkit' as const,
               viewport: { width: 390, height: 844 },

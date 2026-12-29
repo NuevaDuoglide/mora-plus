@@ -12,6 +12,9 @@ import type {
 import { project } from './events.ts';
 import { fixtureSchema } from './fixture.ts';
 import type { Fixture, ScenarioId } from './fixture.ts';
+import { decideCommercial } from './commercial.ts';
+import { lifecycleVersion } from './lifecycle-contract.ts';
+import type { ServiceUpdate } from './lifecycle-contract.ts';
 import manifest from '../data/scenario-manifest.v1.json' with { type: 'json' };
 
 const minute = 60_000;
@@ -27,6 +30,7 @@ export function startRun(
   fixture: Fixture,
   scenarioId: ScenarioId,
   runId: string,
+  variant?: typeof lifecycleVersion,
 ): Run {
   if (!/^[a-zA-Z0-9-]{1,64}$/.test(runId))
     throw new Error('Invalid simulation run ID');
@@ -35,6 +39,7 @@ export function startRun(
     id: runId,
     fixture: parsed,
     scenarioId,
+    ...(variant ? { variant } : {}),
     at: parsed.origin,
     events: [],
   };
@@ -59,7 +64,14 @@ function confirm(
       service.mappingValidFrom > at
     )
       continue;
-    const local = episodes.get(`EP-${service.serviceId}`);
+    const local = run.variant
+      ? [...episodes.values()].findLast(
+          (row) =>
+            row.serviceId === service.serviceId &&
+            !row.incidentId &&
+            !row.closedAt,
+        )
+      : episodes.get(`EP-${service.serviceId}`);
     const episode =
       local && !local.incidentId && !local.closedAt
         ? local
@@ -96,19 +108,92 @@ function decide(run: Run, cmd: Command): Change[] {
   switch (cmd.type) {
     case 'advance':
       return [{ type: 'clock' }];
+    case 'billing-reminder':
+    case 'billing-action':
+    case 'present-offer':
+    case 'offer-action':
+    case 'marketing-opt-out':
+      return decideCommercial(
+        run,
+        cmd,
+        notificationEligibility(run, state, cmd.serviceId, at) === 'eligible',
+      );
+    case 'chat-intent':
+      return run.variant && line && cmd.verified
+        ? [
+            {
+              type: 'chat-intent',
+              serviceId: line.serviceId,
+              intent: cmd.intent,
+              phase: cmd.phase,
+            },
+          ]
+        : blocked('identity-unverified');
+    case 'diagnose-local': {
+      const local = [...state.episodes.values()].findLast(
+        (item) =>
+          item.serviceId === cmd.serviceId &&
+          !item.closedAt &&
+          !item.incidentId,
+      );
+      if (!run.variant || !local || local.origin === cmd.origin)
+        return blocked('new-local-diagnosis-required');
+      return [{ type: 'episode', episode: { ...local, origin: cmd.origin } }];
+    }
+    case 'request-order': {
+      if (
+        !run.variant ||
+        !episode ||
+        episode.closedAt ||
+        episode.recovery === 'verified'
+      )
+        return blocked('unresolved-episode-required');
+      if (
+        [...state.orders.values()].some(
+          (item) => item.episodeId === episode.id && item.status !== 'checked',
+        )
+      )
+        return blocked('duplicate-work-order');
+      return changeOrder({
+        id: `WO-${state.orders.size + 1}`,
+        episodeId: episode.id,
+        reason: episode.recovery === 'residual' ? 'residual' : 'diagnostic',
+        status: 'requested',
+        windows: [],
+      });
+    }
     case 'confirm-area': {
+      const origin = cmd.origin;
+      if (origin && !run.variant) return blocked('variant-required');
+      const id = origin
+        ? (
+            {
+              core: 'INC-N01',
+              aggregation: 'INC-N02',
+              optical: 'INC-N03',
+              performance: 'INC-N04',
+              maintenance: 'INC-N05',
+            } as const
+          )[origin]
+        : 'INC-42';
       if (
         run.scenarioId === 'S2' ||
         [...state.incidents.values()].some(
           (item) =>
-            item.id === 'INC-42' ||
+            item.id === id ||
             (item.node === cmd.node && item.status === 'confirmed'),
         )
       )
         return blocked('confirmed-scope-exists-or-review-required');
       return confirm(
         run,
-        { id: 'INC-42', node: cmd.node, scopeVersion: 1, status: 'confirmed' },
+        {
+          id,
+          node: cmd.node,
+          scopeVersion: 1,
+          status: 'confirmed',
+          ...(origin ? { origin } : {}),
+        },
         at,
         state.episodes,
       );
@@ -152,7 +237,16 @@ function decide(run: Run, cmd: Command): Change[] {
       const current = [...state.episodes.values()].find(
         (item) => item.serviceId === line.serviceId && !item.closedAt,
       );
-      const caseId = current?.id ?? `EP-${line.serviceId}`;
+      const localCount = run.variant
+        ? [...state.episodes.keys()].filter((id) =>
+            id.startsWith(`EP-${line.serviceId}-L`),
+          ).length
+        : 0;
+      const caseId =
+        current?.id ??
+        (run.variant
+          ? `EP-${line.serviceId}-L${localCount + 1}`
+          : `EP-${line.serviceId}`);
       if (!current)
         changes.push({
           type: 'episode',
@@ -161,9 +255,15 @@ function decide(run: Run, cmd: Command): Change[] {
             serviceId: line.serviceId,
             openedAt: at,
             reportAt: at,
+            ...(run.variant ? { origin: cmd.origin ?? 'unclassified' } : {}),
             recovery: 'pending',
             contradiction: false,
           },
+        });
+      else if (run.variant && !current.reportAt)
+        changes.push({
+          type: 'episode',
+          episode: { ...current, reportAt: at },
         });
       if (cmd.requestHandoff && !state.handoffs.has(caseId))
         changes.push({
@@ -250,14 +350,45 @@ function decide(run: Run, cmd: Command): Change[] {
           ]
         : blocked('confirmed-incident-required');
     case 'verify-recovery': {
-      if (!episode?.incidentId) return blocked('restoration-required');
-      const restoredAt = state.incidents.get(episode.incidentId)?.restoredAt;
-      if (!restoredAt) return blocked('restoration-required');
+      if (!episode) return blocked('restoration-required');
+      const restoredAt = episode.incidentId
+        ? state.incidents.get(episode.incidentId)?.restoredAt
+        : undefined;
+      const inspection = [...state.orders.values()].findLast(
+        (item) => item.episodeId === episode.id && item.status === 'checked',
+      );
+      const inspectedHealthy = Boolean(
+        run.variant &&
+        inspection?.outcome === 'HEALTHY' &&
+        inspection.checkedAt,
+      );
+      const baseline =
+        restoredAt ??
+        (!episode.incidentId && inspectedHealthy
+          ? episode.openedAt
+          : undefined);
+      if (!baseline) return blocked('restoration-required');
       const evidence = state.observations.get(episode.serviceId);
       const qualifies =
-        evidence && evidence.observedAt > restoredAt && fresh(evidence, at);
+        evidence &&
+        evidence.observedAt > baseline &&
+        fresh(evidence, at) &&
+        (episode.incidentId ||
+          (inspection?.checkedAt &&
+            evidence.observedAt >= inspection.checkedAt));
+      const contradiction =
+        episode.contradiction &&
+        !(
+          inspectedHealthy &&
+          episode.contradictionAt &&
+          inspection?.checkedAt &&
+          inspection.checkedAt > episode.contradictionAt &&
+          qualifies &&
+          evidence.health === 'HEALTHY' &&
+          evidence.observedAt >= inspection.checkedAt
+        );
       const recovery =
-        episode.contradiction || (qualifies && evidence.health === 'DEGRADED')
+        contradiction || (qualifies && evidence.health === 'DEGRADED')
           ? 'residual'
           : qualifies && evidence.health === 'HEALTHY'
             ? 'verified'
@@ -268,6 +399,7 @@ function decide(run: Run, cmd: Command): Change[] {
           episode: {
             ...episode,
             recovery,
+            contradiction,
             evidenceAt: evidence?.observedAt,
             verifiedAt: recovery === 'verified' ? at : undefined,
             closedAt: recovery === 'verified' ? episode.closedAt : undefined,
@@ -295,6 +427,7 @@ function decide(run: Run, cmd: Command): Change[] {
           episode: {
             ...episode,
             contradiction: true,
+            ...(run.variant ? { contradictionAt: at } : {}),
             recovery: 'residual',
             closedAt: undefined,
             verifiedAt: undefined,
@@ -378,6 +511,18 @@ function decide(run: Run, cmd: Command): Change[] {
             },
           ];
     }
+    case 'customer-close':
+      return run.variant &&
+        cmd.verified &&
+        episode?.serviceId === cmd.serviceId &&
+        episode.customerConfirmedAt
+        ? decide(run, {
+            type: 'close',
+            key: cmd.key,
+            at,
+            episodeId: episode.id,
+          })
+        : blocked('customer-confirmation-required');
     case 'close': {
       if (
         !episode ||
@@ -431,6 +576,7 @@ function decide(run: Run, cmd: Command): Change[] {
         ...order,
         status: 'checked',
         outcome: cmd.health,
+        ...(run.variant ? { checkedAt: at } : {}),
       });
       if (linked && cmd.health !== 'HEALTHY')
         changes.push({
@@ -514,6 +660,13 @@ const actors: Partial<Record<Command['type'], ScenarioEvent['actor']>> = {
   report: 'Customer simulator',
   respond: 'Customer simulator',
   'customer-handoff': 'Customer simulator',
+  'customer-close': 'Customer simulator',
+  'chat-intent': 'Customer simulator',
+  'billing-action': 'Customer simulator',
+  'offer-action': 'Customer simulator',
+  'marketing-opt-out': 'Customer simulator',
+  'diagnose-local': 'Support simulator',
+  'request-order': 'Support simulator',
   'customer-consent': 'Customer simulator',
   'customer-preferences': 'Customer simulator',
   'revoke-consent': 'Customer simulator',
@@ -524,6 +677,62 @@ const actors: Partial<Record<Command['type'], ScenarioEvent['actor']>> = {
   arrive: 'Technician simulator',
   inspect: 'Technician simulator',
 };
+
+function serviceUpdates(run: Run, changes: Change[], at: string): Change[] {
+  if (!run.variant) return [];
+  const state = project(run.events);
+  const updates: Change[] = [];
+  const add = (episode: Episode, update: ServiceUpdate) => {
+    updates.push({
+      type: 'service-update',
+      serviceId: episode.serviceId,
+      episodeId: episode.id,
+      update,
+      eligibility: notificationEligibility(run, state, episode.serviceId, at),
+    });
+  };
+  for (const change of changes) {
+    if (change.type === 'incident' && change.incident.status === 'restored') {
+      for (const episode of state.episodes.values())
+        if (episode.incidentId === change.incident.id)
+          add(episode, { kind: 'area-restored' });
+    }
+    if (change.type === 'episode') {
+      const next = change.episode;
+      const before = state.episodes.get(next.id);
+      if (next.closedAt && !before?.closedAt) add(next, { kind: 'closed' });
+      else if (
+        next.recovery !== before?.recovery &&
+        (next.recovery === 'verified' || next.recovery === 'residual')
+      )
+        add(next, { kind: next.recovery });
+    }
+    if (change.type === 'work-order') {
+      const order = change.order;
+      const episode = state.episodes.get(order.episodeId);
+      if (!episode) continue;
+      const previous = state.orders.get(order.id);
+      const window = order.windows.at(-1);
+      if (window && order.windows.length > (previous?.windows.length ?? 0))
+        add(episode, {
+          kind: 'arrival-window',
+          start: window.start,
+          end: window.end,
+          revised: order.windows.length > 1,
+        });
+      else if (
+        order.status !== previous?.status &&
+        (order.status === 'assigned' || order.status === 'arrived')
+      )
+        add(episode, { kind: order.status });
+    }
+    if (change.type === 'handoff' && change.action === 'send-update') {
+      const episode = state.episodes.get(change.handoff.episodeId);
+      if (episode) add(episode, { kind: 'support' });
+    }
+  }
+  return updates;
+}
 
 export function execute(run: Run, input: Command): Run {
   const parsed = commandSchema.safeParse(input);
@@ -541,28 +750,53 @@ export function execute(run: Run, input: Command): Run {
           )
         ? blocked('duplicate-command')
         : decide(run, command);
-  const events = changes.map((change, index): ScenarioEvent => {
-    const sequence = run.events.length + index + 1;
-    return {
-      ...change,
-      sequence,
-      eventId: `${run.id}-${sequence}`,
-      runId: run.id,
-      scenarioId: run.scenarioId,
-      fixtureVersion: run.fixture.fixtureVersion,
-      sourceKind: 'SYNTHETIC_SIMULATION',
-      at,
-      key: command?.key ?? 'invalid-command',
-      target: command
-        ? {
-            episodeId: 'episodeId' in command ? command.episodeId : undefined,
-            incidentId:
-              'incidentId' in command ? command.incidentId : undefined,
-            serviceId: 'serviceId' in command ? command.serviceId : undefined,
-          }
-        : undefined,
-      actor: (command && actors[command.type]) ?? 'Scenario simulator',
-    };
-  });
-  return { ...run, at, events: [...run.events, ...events] };
+  const events = [...changes, ...serviceUpdates(run, changes, at)].map(
+    (change, index): ScenarioEvent => {
+      const sequence = run.events.length + index + 1;
+      return {
+        ...change,
+        sequence,
+        eventId: `${run.id}-${sequence}`,
+        runId: run.id,
+        scenarioId: run.scenarioId,
+        fixtureVersion: run.fixture.fixtureVersion,
+        ...(run.variant ? { variant: run.variant } : {}),
+        sourceKind: 'SYNTHETIC_SIMULATION',
+        at,
+        key: command?.key ?? 'invalid-command',
+        target: command
+          ? {
+              episodeId: 'episodeId' in command ? command.episodeId : undefined,
+              incidentId:
+                'incidentId' in command ? command.incidentId : undefined,
+              serviceId: 'serviceId' in command ? command.serviceId : undefined,
+            }
+          : undefined,
+        actor: (command && actors[command.type]) ?? 'Scenario simulator',
+      };
+    },
+  );
+  let result: Run = { ...run, at, events: [...run.events, ...events] };
+  if (
+    run.variant &&
+    command &&
+    (command.type === 'confirm-area' || command.type === 'review')
+  ) {
+    const confirmed = changes.find(
+      (change) =>
+        change.type === 'incident' && change.incident.status === 'confirmed',
+    );
+    if (confirmed?.type === 'incident') {
+      for (const change of changes)
+        if (change.type === 'episode')
+          result = execute(result, {
+            type: 'notify',
+            episodeId: change.episode.id,
+            intendedService: change.episode.serviceId,
+            at,
+            key: `notice-${confirmed.incident.id.toLowerCase()}-${change.episode.serviceId.toLowerCase()}`,
+          });
+    }
+  }
+  return result;
 }

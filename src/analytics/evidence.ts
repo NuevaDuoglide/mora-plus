@@ -4,7 +4,12 @@ export function safeEvent(event: ScenarioEvent) {
   const value = (() => {
     switch (event.type) {
       case 'incident':
-        return [event.incident.id, event.incident.status];
+        return [
+          event.incident.id,
+          [event.incident.status, event.incident.origin]
+            .filter(Boolean)
+            .join(' · '),
+        ];
       case 'episode':
         return [
           event.episode.id,
@@ -39,12 +44,28 @@ export function safeEvent(event: ScenarioEvent) {
         return [event.serviceId, event.type];
       case 'clock':
         return ['', 'advanced'];
+      case 'commercial': {
+        const change = event.commercial;
+        return [
+          'invoiceId' in change ? change.invoiceId : event.serviceId,
+          change.kind === 'offer'
+            ? `${change.offer}: ${change.status}`
+            : change.kind === 'suppressed'
+              ? `${change.purpose}: ${change.reason}`
+              : change.kind,
+        ];
+      }
+      case 'service-update':
+        return [event.episodeId, `${event.update.kind}: ${event.eligibility}`];
+      case 'chat-intent':
+        return [event.serviceId, `${event.phase}: ${event.intent}`];
     }
   })();
   return {
     sourceKind: event.sourceKind,
     fixtureVersion: event.fixtureVersion,
     scenarioId: event.scenarioId,
+    ...(event.variant ? { variant: event.variant } : {}),
     runId: event.runId,
     id: event.eventId,
     sequence: event.sequence,
@@ -97,7 +118,15 @@ export function metricEventEvidence(event: ScenarioEvent) {
         event.incident;
       return {
         ...audit,
-        entity: { id, node, status, confirmedAt, restoredAt, scopeVersion },
+        entity: {
+          id,
+          node,
+          status,
+          confirmedAt,
+          restoredAt,
+          scopeVersion,
+          origin: event.incident.origin,
+        },
       };
     }
     case 'notification': {
@@ -123,6 +152,21 @@ export function metricEventEvidence(event: ScenarioEvent) {
         entity: { id, episodeId, status, arrivalAt, outcome, windows },
       };
     }
+    case 'commercial':
+      return {
+        ...audit,
+        entity: { ...event.commercial, serviceId: event.serviceId },
+      };
+    case 'service-update':
+      return {
+        ...audit,
+        entity: {
+          ...event.update,
+          episodeId: event.episodeId,
+          serviceId: event.serviceId,
+          eligibility: event.eligibility,
+        },
+      };
     case 'observation': {
       const { node, serviceId, health, observedAt } = event.observation;
       return { ...audit, entity: { node, serviceId, health, observedAt } };

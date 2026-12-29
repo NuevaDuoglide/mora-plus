@@ -66,6 +66,10 @@ test('release headers preserve isolated simulations and normal downloads', async
   ).toHaveCount(0);
 
   await visit(page, '/business/economics', 'Ekonomi pilot layanan');
+  await expect(
+    page.getByRole('cell', { name: 'Rp3.120.375', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Model historis v1' }).click();
   await expect(page.locator('.metric-number')).toHaveText(/-Rp\s*914\.000/);
   // The waterfall uses harmless numeric inline styles. Ensure the policy preserves them.
   expect(

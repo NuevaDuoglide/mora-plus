@@ -364,6 +364,7 @@ export function businessSnapshot(run: Run, filter: ScenarioFilter = {}) {
   return {
     runId: run.id,
     scenarioId: run.scenarioId,
+    ...(run.variant ? { variant: run.variant } : {}),
     fixtureVersion: run.fixture.fixtureVersion,
     sourceKind: 'SYNTHETIC_SIMULATION' as const,
     asOf: run.at,

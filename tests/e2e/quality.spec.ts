@@ -206,7 +206,7 @@ test('core routes fit the viewport and preserve keyboard and reduced-motion beha
       route,
     ).toEqual([]);
   }
-  await page.goto('/#/business/economics');
+  await page.goto('/#/business/economics?model=v1');
   await page.getByRole('link', { name: 'Kembali ke dampak layanan' }).click();
   await expect(
     page.getByRole('heading', { name: 'Dampak layanan' }),
@@ -222,7 +222,7 @@ test('core routes fit the viewport and preserve keyboard and reduced-motion beha
 test('stress economics recomputes costs and zero volume reports unavailable unit metrics', async ({
   page,
 }) => {
-  await page.goto('/#/business/economics');
+  await page.goto('/#/business/economics?model=v1');
   await page.getByRole('button', { name: 'Skenario tekanan biaya' }).click();
   await expect(page.locator('.metric-number')).toHaveText(/-Rp\s*5\.110\.000/);
   await page.getByLabel('Layanan yang dicakup').fill('0');

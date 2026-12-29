@@ -1,15 +1,22 @@
 import { z } from 'zod';
 import { nodes, utc as isoUtc } from './fixture.ts';
 
+import {
+  chatIntents,
+  localOrigins,
+  networkOrigins,
+  offerKinds,
+} from './lifecycle-contract.ts';
+
 const utc = isoUtc.transform((value) =>
   new Date(Date.parse(value)).toISOString(),
 );
 const service = z.string().regex(/^[ABC]\d{2}$/);
 const node = z.enum(nodes);
-const incident = z.string().regex(/^INC-(?:42|CAND-[ABC])$/);
+const incident = z.string().regex(/^INC-(?:42|CAND-[ABC]|N0[1-5])$/);
 const episode = z
   .string()
-  .regex(/^EP-(?:[ABC]\d{2})(?:-INC-(?:42|CAND-[ABC]))?$/);
+  .regex(/^EP-(?:[ABC]\d{2})(?:-INC-(?:42|CAND-[ABC]|N0[1-5])|-L[1-9]\d*)?$/);
 const health = z.enum(['HEALTHY', 'DEGRADED', 'UNKNOWN']);
 const order = z.string().regex(/^WO-[1-9]\d*$/);
 const meta = { at: utc, key: z.string().regex(/^[a-z0-9-]{1,64}$/) };
@@ -22,8 +29,74 @@ export const usage = z.enum([
   'browsing',
 ]);
 export const commandSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    ...meta,
+    type: z.literal('diagnose-local'),
+    serviceId: service,
+    origin: z.enum(localOrigins),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('request-order'),
+    episodeId: episode,
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('chat-intent'),
+    serviceId: service,
+    verified: z.boolean(),
+    intent: z.enum(chatIntents),
+    phase: z.enum(['request', 'reply']),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('billing-reminder'),
+    serviceId: service,
+    timing: z.enum(['upcoming', 'overdue']),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('billing-action'),
+    serviceId: service,
+    verified: z.boolean(),
+    action: z.enum(['view', 'simulate', 'confirm', 'cancel']),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('present-offer'),
+    serviceId: service,
+    verified: z.boolean(),
+    offer: z.enum(offerKinds),
+    proactive: z.boolean(),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('offer-action'),
+    serviceId: service,
+    verified: z.boolean(),
+    offer: z.enum(offerKinds),
+    action: z.enum(['accept', 'decline', 'confirm', 'cancel']),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('marketing-opt-out'),
+    serviceId: service,
+    verified: z.boolean(),
+  }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('customer-close'),
+    episodeId: episode,
+    serviceId: service,
+    verified: z.boolean(),
+  }),
   z.strictObject({ ...meta, type: z.literal('advance') }),
-  z.strictObject({ ...meta, type: z.literal('confirm-area'), node }),
+  z.strictObject({
+    ...meta,
+    type: z.literal('confirm-area'),
+    node,
+    origin: z.enum(networkOrigins).optional(),
+  }),
   z.strictObject({
     ...meta,
     type: z.literal('observe'),
@@ -36,6 +109,7 @@ export const commandSchema = z.discriminatedUnion('type', [
     ...meta,
     type: z.literal('report'),
     requestHandoff: z.boolean().optional(),
+    origin: z.enum(localOrigins).optional(),
     serviceId: service,
     verified: z.boolean(),
   }),

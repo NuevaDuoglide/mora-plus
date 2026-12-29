@@ -9,6 +9,7 @@ export function selectScenario(run: Run, filter: ScenarioFilter = {}) {
       (event) =>
         event.runId !== run.id ||
         event.scenarioId !== run.scenarioId ||
+        event.variant !== run.variant ||
         event.fixtureVersion !== run.fixture.fixtureVersion ||
         event.sourceKind !== 'SYNTHETIC_SIMULATION',
     )
