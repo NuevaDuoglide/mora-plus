@@ -66,8 +66,8 @@ export function Audit() {
   return (
     <div className="dashboard stack">
       <p className="disclosure">
-        Simulasi alur layanan · {run.scenarioId} · {run.fixture.fixtureVersion}{' '}
-        · {wib(run.at)}
+        Simulasi alur layanan · {run.variant ?? run.scenarioId} ·{' '}
+        {run.fixture.fixtureVersion} · {wib(run.at)}
       </p>
       <h1>Audit dan sumber data</h1>
       <p>

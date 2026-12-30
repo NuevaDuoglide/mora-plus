@@ -1,6 +1,8 @@
 import { projectCustomerFacts } from '../../adapters/mock-agent';
 import { project } from '../../domain/events';
 import type { Run } from '../../domain/events';
+import { chatPrompts } from '../../domain/lifecycle-contract';
+import type { ChatIntent } from '../../domain/lifecycle-contract';
 import { notificationEligibility } from '../../domain/engine';
 
 export const prompts = {
@@ -12,13 +14,16 @@ export const prompts = {
   recovered: 'Sudah pulih',
   residual: 'Masih bermasalah',
 } as const;
-export type Intent = keyof typeof prompts | 'unsupported';
+export type Intent = ChatIntent;
 
-const variants: Record<Exclude<Intent, 'unsupported'>, RegExp> = {
+const variants: Partial<Record<Intent, RegExp>> = {
   report:
     /^(?:internet|wifi|wi-fi|koneksi)(?: saya| rumah)? (?:mati|putus|tidak tersambung|tidak bisa dipakai)$/,
-  slow: /^(?:kenapa|mengapa) (?:(?:internet|wifi|koneksi)(?: saya)? )?(?:lambat|lemot)$/,
+  slow: /^(?:kenapa|mengapa) (?:(?:internet|wifi|wi-fi|koneksi)(?: saya)? )?(?:lambat|lemot)$/,
   eta: /^(?:kapan (?:internet |gangguan )?(?:pulih|selesai)|ada jadwal teknisi)$/,
+  billing: /^(?:lihat tagihan|berapa tagihan(?: saya)? bulan ini)$/,
+  upgrade: /^(?:mau|ingin) upgrade(?: paket)?$/,
+  loyalty: /^ada (?:promo|hadiah) pelanggan lama$/,
   status:
     /^(?:cek|lihat|bagaimana) (?:status |perkembangan )?(?:tiket|kasus|layanan)(?: saya)?$/,
   handoff:
@@ -40,10 +45,17 @@ export function interpret(value: string): { intent: Intent; urgent: boolean } {
   const text = normalize(value);
   const urgent = /^(?:mendesak|darurat)[,: ]+/.test(text);
   const clean = text.replace(/^(?:mendesak|darurat)[,: ]+/, '');
-  const match = Object.entries(prompts).find(
+  if (!clean) return { intent: 'unsupported', urgent };
+  const match = Object.entries({
+    ...chatPrompts,
+    ...prompts,
+    restoration: chatPrompts.restoration,
+  }).find(
     ([intent, phrase]) =>
       normalize(phrase) === clean ||
-      variants[intent as keyof typeof prompts].test(clean),
+      variants[intent as Intent]?.test(clean) ||
+      normalize(chatPrompts[intent as keyof typeof chatPrompts] ?? '') ===
+        clean,
   );
   return {
     intent: (match?.[0] as Intent | undefined) ?? 'unsupported',
@@ -94,8 +106,9 @@ export function viewCustomer(
       incident.status === 'candidate' &&
       incident.evidenceServices?.includes(serviceId),
   );
-  const status =
-    facts?.incidentStatus === 'confirmed' && episode?.recovery === 'pending'
+  const status = episode?.closedAt
+    ? 'Kasus ditutup setelah verifikasi'
+    : facts?.incidentStatus === 'confirmed' && episode?.recovery === 'pending'
       ? 'Gangguan area terkonfirmasi'
       : episode
         ? pendingReview

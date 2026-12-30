@@ -50,7 +50,7 @@ test('foundation shell loads navigation and scenario output over the production 
     await page.goto('/#/demo');
     await page.reload();
     await expect(
-      page.getByText('30 terdampak · 26 terkirim · 4 tidak dikirim').first(),
+      page.getByLabel('Masukkan nomor pelanggan demo'),
     ).toBeVisible();
     await page.screenshot({
       path:
@@ -60,6 +60,7 @@ test('foundation shell loads navigation and scenario output over the production 
         '.png',
     });
   }
+  await page.goto('/#/demo/s1');
   await page.getByRole('link', { name: 'S2', exact: true }).click();
   await expect(
     page.getByText('3 layanan melapor · 1 kandidat · 0 gangguan terkonfirmasi'),

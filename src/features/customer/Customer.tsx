@@ -9,6 +9,7 @@ import {
   wib,
 } from './customer-model';
 import { personaSchema, personas, useCustomerSession } from './session';
+import { chatPrompts } from '../../domain/lifecycle-contract';
 import { getAction, reply } from './conversation';
 import './customer.css';
 
@@ -304,7 +305,12 @@ function Chat({ session, view }: { session: Session; view: View }) {
       [
         ...previous,
         {
-          label: intent === 'unsupported' ? 'Pertanyaan lain' : prompts[intent],
+          label:
+            intent === 'unsupported'
+              ? 'Pertanyaan lain'
+              : intent in prompts
+                ? prompts[intent as keyof typeof prompts]
+                : chatPrompts[intent],
           answer: answer + detail,
           at: result?.at ?? session.run.at,
           ref: next.episode?.id,

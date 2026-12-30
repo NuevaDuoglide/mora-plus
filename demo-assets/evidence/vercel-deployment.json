@@ -1,0 +1,16 @@
+{
+  "id": "dpl_Gehw8eY4KHUGf9tWjRL4HdWFttxC",
+  "url": "mora-plus-41my7y4mj-wisnu-duoglides-projects.vercel.app",
+  "target": "production",
+  "readyState": "READY",
+  "readySubstate": "PROMOTED",
+  "alias": [
+    "mora-plus-five.vercel.app",
+    "mora-plus-wisnu-duoglides-projects.vercel.app",
+    "mora-plus-git-main-wisnu-duoglides-projects.vercel.app"
+  ],
+  "aliasAssigned": true,
+  "source": "git",
+  "commit": "85e862aa100f5f6502b36e6ea4738d24ea8f7a3a",
+  "createdAt": 1798258535925
+}

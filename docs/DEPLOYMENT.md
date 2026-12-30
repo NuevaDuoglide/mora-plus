@@ -39,3 +39,13 @@ The verifier requires the approved stable production alias and compares the anon
 Use [the GitHub release draft](RELEASE_NOTES.md) as the release body. Once the owner approves publication, target the verified production commit for `v0.1.0-hackathon` and attach the generated assets. Keep the stable Vercel alias assigned through judging. If a production deployment fails and a known-good deployment is available, use Vercel's Instant Rollback and verify the public alias again. For an initial release with no previous deployment, redeploy the last verified commit after resolving the failure.
 
 [Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback) · [GitHub release CLI](https://cli.github.com/manual/gh_release_create)
+
+## Production evidence
+
+The Git-linked deployment dpl_Gehw8eY4KHUGf9tWjRL4HdWFttxC promoted commit 85e862aa100f5f6502b36e6ea4738d24ea8f7a3a to the stable alias. The release draft contains the QR files, text URL, production screenshots and deployment evidence. The previous deployment had a wildcard CORS response. If recovery is needed before a newer known-good deployment exists, redeploy the verified commit recorded here. [Judge demo](https://mora-plus-five.vercel.app/#/demo) · [GitHub Actions](https://github.com/NuevaDuoglide/mora-plus/actions/runs/51895421457) · [Vercel build](https://vercel.com/wisnu-duoglides-projects/mora-plus/Gehw8eY4KHUGf9tWjRL4HdWFttxC) · [Release draft](https://github.com/NuevaDuoglide/mora-plus/releases/tag/untagged-bdf413d7c1281079add7)
+
+## Stage 8 release gate
+
+Keep the existing Vercel Git integration and static Vite build. Stage 8 uses the same production response policy. Verify the draft PR checks and review the local evidence before team approval. If Vercel creates a preview, verify the preview separately from production.
+
+After approval and release through the existing workflow, verify the commit and stable public alias in a clean logged-out browser. Open the deep link directly, identify a fictional customer, send a chat prompt and repeat on a phone. Check headers and asset parity. Generate the QR only against the verified Stage 8 production URL. The existing Stage 7 hosted evidence and QR are historical.

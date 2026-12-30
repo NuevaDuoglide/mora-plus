@@ -1,0 +1,149 @@
+{
+  "simulation": {
+    "status": "PASS",
+    "fixtureVersion": "mora-plus-fixture-v1",
+    "variant": "mora-plus-lifecycle-v1",
+    "sourceKind": "SYNTHETIC_SIMULATION",
+    "notice": {
+      "firstUpdateMedian": null,
+      "firstUpdateP90": null,
+      "firstUpdateSamples": null,
+      "firstUpdateWithout": null,
+      "active": 100,
+      "affected": 30,
+      "eligible": 26,
+      "delivered": 26,
+      "suppressed": 4,
+      "wrongAccount": 0,
+      "duplicates": 0,
+      "falseClosures": 0,
+      "uniqueReports": 0,
+      "candidates": 0,
+      "confirmed": 1,
+      "reportLinked": 0,
+      "verified": 0,
+      "residual": 0,
+      "unknown": 0,
+      "closed": 0,
+      "customerConfirmed": 0,
+      "workOrders": 0,
+      "vrc": null
+    },
+    "recovery": {
+      "firstUpdateMedian": null,
+      "firstUpdateP90": null,
+      "firstUpdateSamples": null,
+      "firstUpdateWithout": null,
+      "active": 100,
+      "affected": 30,
+      "eligible": 26,
+      "delivered": 26,
+      "suppressed": 4,
+      "wrongAccount": 0,
+      "duplicates": 0,
+      "falseClosures": 0,
+      "uniqueReports": 0,
+      "candidates": 0,
+      "confirmed": 1,
+      "reportLinked": 0,
+      "verified": 1,
+      "residual": 0,
+      "unknown": 0,
+      "closed": 1,
+      "customerConfirmed": 1,
+      "workOrders": 1,
+      "vrc": null
+    },
+    "commercial": {
+      "reminders": 1,
+      "payments": 1,
+      "upgrades": 1,
+      "rewards": 0,
+      "suppressed": 1
+    }
+  },
+  "proposal": {
+    "version": "proposal-section7-v2",
+    "sourceKind": "ASSUMPTION",
+    "source": "Proposal MartechHack 2026 - plAIground Crew, Bagian 7",
+    "monthly": [
+      {
+        "services": 10000,
+        "fixedMonthlyCostIdr": 1000000,
+        "netIdr": -677000
+      },
+      {
+        "services": 100000,
+        "fixedMonthlyCostIdr": 3000000,
+        "netIdr": 3120375
+      },
+      {
+        "services": 300000,
+        "fixedMonthlyCostIdr": 7000000,
+        "netIdr": 11361125
+      }
+    ],
+    "cashFlows": [
+      {
+        "year": 1,
+        "phases": [
+          {
+            "months": 2,
+            "tier": {
+              "services": 10000,
+              "replies": 1,
+              "fixed": 1000000,
+              "commercial": false
+            }
+          },
+          {
+            "months": 10,
+            "tier": {
+              "services": 50000,
+              "replies": 0.5,
+              "fixed": 2000000,
+              "commercial": false
+            }
+          }
+        ],
+        "annualIdr": 3121000,
+        "discountedIdr": 2786607.14
+      },
+      {
+        "year": 2,
+        "phases": [
+          {
+            "months": 12,
+            "tier": {
+              "services": 150000,
+              "replies": 0.5,
+              "fixed": 4000000,
+              "commercial": true
+            }
+          }
+        ],
+        "annualIdr": 62166750,
+        "discountedIdr": 49558952.49
+      },
+      {
+        "year": 3,
+        "phases": [
+          {
+            "months": 12,
+            "tier": {
+              "services": 300000,
+              "replies": 0.5,
+              "fixed": 7000000,
+              "commercial": true
+            }
+          }
+        ],
+        "annualIdr": 136333500,
+        "discountedIdr": 97039492.42
+      }
+    ],
+    "npvIdr": 99385052.05,
+    "statedTargetIdr": 99385000,
+    "npvStatus": "PASS_AT_PROPOSAL_PRECISION"
+  }
+}

@@ -17,6 +17,18 @@ import {
 } from '../src/analytics/metrics.ts';
 import { calculateEconomics, presets } from '../src/analytics/economics.ts';
 
+import {
+  calculateProposal,
+  projectThreeYears,
+  proposalAssumptions,
+  proposalTiers,
+} from '../src/analytics/proposal-economics.ts';
+import { execute, startRun } from '../src/domain/engine.ts';
+import { lifecycleVersion } from '../src/domain/lifecycle-contract.ts';
+import { demoCustomers } from '../src/data/lifecycle.v1.ts';
+import { summarizeCommercial } from '../src/domain/commercial.ts';
+import type { Command } from '../src/domain/commands.ts';
+
 const path = 'src/data/fixture.v1.json';
 
 function independentlyCount(run: Run) {
@@ -232,6 +244,155 @@ function reconcileEconomics() {
   });
 }
 
+function reconcileStage8(fixture: Run['fixture']) {
+  const accounts = Object.values(demoCustomers).map(
+    (account) => account.serviceId,
+  );
+  assert.equal(new Set(accounts).size, accounts.length);
+  assert(
+    accounts.every((id) =>
+      fixture.services.some((service) => service.serviceId === id),
+    ),
+  );
+  let run = startRun(fixture, 'S1', 'stage8-reconciliation', lifecycleVersion);
+  type Input<C = Command> = C extends Command ? Omit<C, 'at' | 'key'> : never;
+  function step(input: Input, at = run.at) {
+    run = execute(run, {
+      ...input,
+      at,
+      key: `reconcile-${run.events.length + 1}`,
+    });
+  }
+  step({ type: 'confirm-area', node: 'PON-A', origin: 'core' });
+  step({ type: 'confirm-area', node: 'PON-A', origin: 'core' });
+  const notice = independentlyCount(run);
+  assert.deepEqual(
+    [
+      notice.affected,
+      notice.delivered,
+      notice.suppressed,
+      notice.duplicates,
+      notice.wrongAccount,
+    ],
+    [30, 26, 4, 0, 0],
+  );
+  const episodeId = 'EP-A26-INC-N01';
+  const customer = { serviceId: 'A26', verified: true } as const;
+  step({ type: 'restore-area', incidentId: 'INC-N01' });
+  step({
+    type: 'respond',
+    ...customer,
+    episodeId,
+    response: 'problem-persists',
+  });
+  step({ type: 'close', episodeId });
+  assert.equal(run.events.at(-1)?.type, 'blocked');
+  step({ type: 'assign-order', orderId: 'WO-1' });
+  const recoveryAt = '2026-12-24T05:00:00.000Z';
+  step({ type: 'arrive', orderId: 'WO-1' }, recoveryAt);
+  step({ type: 'inspect', orderId: 'WO-1', health: 'HEALTHY' }, recoveryAt);
+  step(
+    {
+      type: 'observe',
+      node: 'PON-A',
+      serviceId: customer.serviceId,
+      observedAt: recoveryAt,
+      health: 'HEALTHY',
+    },
+    recoveryAt,
+  );
+  step({ type: 'verify-recovery', episodeId });
+  step({ type: 'respond', ...customer, episodeId, response: 'recovered' });
+  step({ type: 'customer-close', ...customer, episodeId });
+  const recovery = independentlyCount(run);
+  assert.deepEqual(
+    [recovery.verified, recovery.closed, recovery.falseClosures],
+    [1, 1, 0],
+  );
+  const operator = { serviceId: customer.serviceId };
+  step({ type: 'billing-reminder', ...operator, timing: 'upcoming' });
+  step({ type: 'billing-action', ...customer, action: 'simulate' });
+  step({ type: 'billing-action', ...customer, action: 'confirm' });
+  step({ type: 'billing-reminder', ...operator, timing: 'upcoming' });
+  step({
+    type: 'customer-preferences',
+    ...customer,
+    usage: 'WFH',
+    presentation: 'concise',
+  });
+  step({
+    type: 'present-offer',
+    ...customer,
+    offer: 'upgrade',
+    proactive: false,
+  });
+  step({
+    type: 'offer-action',
+    ...customer,
+    offer: 'upgrade',
+    action: 'accept',
+  });
+  step({
+    type: 'offer-action',
+    ...customer,
+    offer: 'upgrade',
+    action: 'confirm',
+  });
+  const commercial = summarizeCommercial(run);
+  assert.deepEqual(commercial, {
+    reminders: 1,
+    payments: 1,
+    upgrades: 1,
+    rewards: 0,
+    suppressed: 1,
+  });
+  checkDashboard(run, independentlyCount(run));
+  const expectedNet = [-677_000, 3_120_375, 11_361_125];
+  const monthly = proposalTiers.map((tier, index) => {
+    const calculated = calculateProposal(tier);
+    assert.equal(Math.round(calculated.net), expectedNet[index]);
+    return {
+      services: tier.services,
+      fixedMonthlyCostIdr: tier.fixed,
+      netIdr: Math.round(calculated.net),
+    };
+  });
+  const threeYears = projectThreeYears();
+  const independent =
+    -50_000_000 +
+    3_121_000 / 1.12 +
+    62_166_750 / 1.2544 +
+    136_333_500 / 1.404928;
+  assert.equal(Math.round(threeYears.npv * 100), Math.round(independent * 100));
+  assert.equal(Math.round(threeYears.npv / 1_000), 99_385);
+  return {
+    simulation: {
+      status: 'PASS',
+      fixtureVersion: fixture.fixtureVersion,
+      variant: lifecycleVersion,
+      sourceKind: 'SYNTHETIC_SIMULATION',
+      notice,
+      recovery,
+      commercial,
+    },
+    proposal: {
+      version: proposalAssumptions.version,
+      sourceKind: 'ASSUMPTION',
+      source: proposalAssumptions.source,
+      monthly,
+      cashFlows: threeYears.years.map((year) => ({
+        year: year.year,
+        phases: year.phases,
+        annualIdr: Math.round(year.annual),
+        discountedIdr: Math.round(year.discounted * 100) / 100,
+      })),
+      npvIdr: Math.round(threeYears.npv * 100) / 100,
+      statedTargetIdr: 99_385_000,
+      npvStatus: 'PASS_AT_PROPOSAL_PRECISION',
+    },
+  };
+}
+
 const [operation] = process.argv.slice(2);
 if (operation === 'generate') {
   await atomicWrite(path, encode(generateFixture()));
@@ -288,6 +449,11 @@ if (operation === 'generate') {
         checkpoints,
         economics: reconcileEconomics(),
       }),
+    );
+    const stage8 = reconcileStage8(fixture);
+    await atomicWrite('reports/stage8-reconciliation.json', encode(stage8));
+    console.log(
+      'Reconciled the Stage 8 service and commercial journey, three proposal tiers, and the disclosed NPV schedule',
     );
     console.log(
       `Reconciled ${checkpoints.length} synthetic scenario checkpoints and ${presets.length} illustrative economics presets`,

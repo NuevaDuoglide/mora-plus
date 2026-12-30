@@ -35,5 +35,6 @@ jobs:
             reports/source-validation.json
             reports/fixture-validation.json
             reports/kpi-reconciliation.json
+            reports/stage8-reconciliation.json
             test-results/playwright.json
           if-no-files-found: warn

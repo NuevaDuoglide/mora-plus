@@ -1,6 +1,15 @@
 import type { Command, Health } from './commands.ts';
 import type { Fixture, ScenarioId } from './fixture.ts';
 
+import type {
+  ChatIntent,
+  CommercialChange,
+  LocalOrigin,
+  NetworkOrigin,
+  ServiceUpdate,
+  lifecycleVersion,
+} from './lifecycle-contract.ts';
+
 export type NodeId = Fixture['nodes'][number]['nodeId'];
 export type Recovery = 'pending' | 'verified' | 'residual' | 'unknown';
 
@@ -10,6 +19,8 @@ export type Episode = {
   incidentId?: string;
   openedAt: string;
   reportAt?: string;
+  origin?: LocalOrigin;
+  contradictionAt?: string;
   recovery: Recovery;
   verifiedAt?: string;
   evidenceAt?: string;
@@ -22,6 +33,7 @@ export type Incident = {
   id: string;
   node: NodeId;
   scopeVersion: 1;
+  origin?: NetworkOrigin;
   status: 'candidate' | 'confirmed' | 'rejected' | 'restored';
   evidenceServices?: string[];
   confirmedAt?: string;
@@ -44,11 +56,12 @@ export type ArrivalWindow = {
 export type WorkOrder = {
   id: string;
   episodeId: string;
-  reason: 'residual';
+  reason: 'residual' | 'diagnostic';
   status: 'requested' | 'assigned' | 'arrived' | 'checked';
   windows: ArrivalWindow[];
   arrivalAt?: string;
   outcome?: Health;
+  checkedAt?: string;
 };
 export type Notification = {
   episodeId: string;
@@ -75,6 +88,20 @@ export type Handoff = {
 
 export type Change =
   | { type: 'clock' }
+  | { type: 'commercial'; serviceId: string; commercial: CommercialChange }
+  | {
+      type: 'chat-intent';
+      serviceId: string;
+      intent: ChatIntent;
+      phase: 'request' | 'reply';
+    }
+  | {
+      type: 'service-update';
+      serviceId: string;
+      episodeId: string;
+      update: ServiceUpdate;
+      eligibility: Notification['eligibility'];
+    }
   | { type: 'blocked'; reason: string }
   | { type: 'incident'; incident: Incident }
   | { type: 'episode'; episode: Episode }
@@ -101,6 +128,7 @@ export type ScenarioEvent = Change & {
   runId: string;
   scenarioId: ScenarioId;
   fixtureVersion: Fixture['fixtureVersion'];
+  variant?: typeof lifecycleVersion;
   sourceKind: 'SYNTHETIC_SIMULATION';
   at: string;
   key: string;
@@ -119,6 +147,7 @@ export type Run = {
   scenarioId: ScenarioId;
   at: string;
   fixture: Fixture;
+  variant?: typeof lifecycleVersion;
   events: readonly ScenarioEvent[];
 };
 

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { project } from '../domain/events.ts';
 import type { Run } from '../domain/events.ts';
+import {
+  localExplanations,
+  networkExplanations,
+} from '../domain/lifecycle-contract.ts';
 import kbInput from '../data/kb.v1.json' with { type: 'json' };
 
 const knowledgeSchema = z.strictObject({
@@ -59,12 +63,19 @@ export function projectCustomerFacts(
     sourceKind: 'SYNTHETIC_SIMULATION' as const,
     status: episode.recovery,
     incidentStatus: incident?.status ?? null,
-    explanation:
-      incident?.status === 'confirmed' && knowledge
+    explanation: incident?.origin
+      ? networkExplanations[incident.origin]
+      : !run.variant && incident?.status === 'confirmed' && knowledge
         ? knowledge.explanation
-        : null,
+        : episode.origin
+          ? localExplanations[episode.origin]
+          : null,
     knowledgeId:
-      incident?.status === 'confirmed' ? (knowledge?.id ?? null) : null,
+      incident?.origin || episode.origin
+        ? (run.variant ?? null)
+        : !run.variant && incident?.status === 'confirmed'
+          ? (knowledge?.id ?? null)
+          : null,
     arrivalWindow:
       window && window.approvedAt <= run.at && window.end >= run.at
         ? { start: window.start, end: window.end }
@@ -112,6 +123,11 @@ function statusAnswer(facts: NonNullable<FactsProjection>) {
     return 'Gangguan area telah dinyatakan pulih. Pemeriksaan individual masih berjalan. Apakah koneksi Anda sudah kembali normal?';
   if (facts.candidate)
     return 'Laporan sedang ditinjau. Saat ini belum ada konfirmasi gangguan area.';
+  if (facts.incidentStatus === 'confirmed')
+    return (
+      facts.explanation ??
+      'Gangguan area terkonfirmasi. Penyebabnya masih diperiksa.'
+    );
   return (
     facts.explanation ?? 'Kasus tercatat. Pemeriksaan layanan masih berjalan.'
   );

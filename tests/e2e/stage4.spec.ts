@@ -53,7 +53,7 @@ test('business dashboard reconciles recovery and exports the matching filtered r
 test('economics responds to scenario presets and rejects invalid assumptions', async ({
   page,
 }, info) => {
-  await page.goto('/#/business/economics');
+  await page.goto('/#/business/economics?model=v1');
   await expect(page.locator('.metric-number')).toHaveText(/-Rp\s*914\.000/);
   if (
     process.env.CAPTURE_STAGE_4 === '1' &&

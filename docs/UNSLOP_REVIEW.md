@@ -51,3 +51,23 @@ The production preview passed keyboard, reduced-motion, width and axe checks on 
 **Light polish.** Mobile navigation now uses two balanced rows with the current section highlighted in the existing violet tint. Text and icons retain the existing system type and signal-plus mark. The chart uses larger mobile axis labels and a wider inset. The measurement method and retrieval timestamp sit above the scrollable table with a separate short hint. Switching between routes returns keyboard focus to the content and scrolls to the top. The chart and navigation remain static under reduced motion. No new imagery was needed.
 
 [Landing before](../reports/screenshots/stage6/landing-before-320.png) · [Landing after](../reports/screenshots/stage6/landing-after-320.png) · [Observed before](../reports/screenshots/stage6/observed-before-320.png) · [Observed after](../reports/screenshots/stage6/observed-after-320.png)
+
+## Stage 8 WhatsApp-channel simulator
+
+The actual Stage 7 desktop and mobile `/#/demo` captures show a checkpoint list with a separate action for entering the customer page. The mobile navigation took two rows and pushed the first checkpoint below the introduction. The redesign uses the Stage 8 direction and places the customer conversation at the entry route. [Desktop baseline](../reports/screenshots/stage8/baseline-desktop.png) · [Mobile baseline](../reports/screenshots/stage8/baseline-mobile.png)
+
+| Pass    | Stage 8 decision                                                                                                                                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacing | Used 4px increments for message groups, panels and controls. Kept scrollable rail and chat content inside the viewport.                                                                             |
+| Colour  | Reserved purple for simulator controls and the original mark. Used deep green in the business account header, a quiet chat surface, and teal on completed milestones.                               |
+| Icons   | Kept the existing mark and used text labels for drawer, composer and scenario actions.                                                                                                              |
+| Copy    | Replaced checkpoint entry instructions with fictional customer selection. Used Indonesian network, technician and billing language from simulated facts.                                            |
+| Type    | Kept the local system sans, limited font weights and used tabular figures.                                                                                                                          |
+| Layout  | Focused the center on chat. Moved judge controls and evidence into independent native dialogs on compact widths. Placed evidence before account controls after reviewing the first desktop capture. |
+| Details | Used labeled inputs, timestamps, date separators, focus outlines and 44px action targets. Tightened quick-reply spacing after inspecting the rendered conversation.                                 |
+| Visuals | Used actual conversations and domain receipts as the product visual.                                                                                                                                |
+| Motion  | Used static surfaces and native scrolling and dialog behavior.                                                                                                                                      |
+
+[Final desktop](../reports/screenshots/stage8/01_simulator_desktop.png) · [Final mobile](../reports/screenshots/stage8/02_simulator_mobile.png) · [Walkthrough captures](STAGE8_JUDGE_WALKTHROUGH.md)
+
+Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. [Upstream skill](https://github.com/heydamir/unslop)

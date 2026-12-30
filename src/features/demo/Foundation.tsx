@@ -32,7 +32,10 @@ export function FoundationHome() {
             koneksi layanan dalam simulasi Mora+.
           </p>
           <div className="hero-actions">
-            <Link className="action" to="/demo/s1">
+            <Link className="action" to="/demo">
+              Mulai simulasi WhatsApp
+            </Link>
+            <Link className="secondary-action" to="/demo/s1">
               Lihat skenario layanan
             </Link>
             <Link className="secondary-action" to="/observed">
@@ -113,7 +116,9 @@ export function ScenarioPreview({ scenario }: { scenario: ScenarioId }) {
   const steps = runCanonical(fixture, scenario);
   const session = useCustomerSession();
   const live =
-    session.scenario === scenario ? computeScenario(session.run) : null;
+    !session.run.variant && session.scenario === scenario
+      ? computeScenario(session.run)
+      : null;
   return (
     <div className="stack">
       <p className="disclosure">
